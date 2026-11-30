@@ -27,6 +27,7 @@ export function AdminNav() {
     { href: "/admin/referrals", icon: Users, label: "Referral renewals" },
     { href: "/admin/discover-bread", icon: Gift, label: "Cupones DESCUBREPAN" },
     { href: "/admin/inventario", icon: Boxes, label: "Inventario / pickup hoy" },
+    { href: "/admin/klc", icon: Crown, label: "Karyana Loyalty Club" },
   ];
 
   return (

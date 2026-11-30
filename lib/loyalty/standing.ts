@@ -1,10 +1,8 @@
 /**
  * Keeping a tier, and losing it.
  *
- * PROPOSAL. Nothing here changes a customer's tier today: the switch at the
- * bottom of this file is off, and lib/loyalty/klc.ts remains unwired. It
- * exists so the new scheme can be argued about and demonstrated with real
- * numbers at the meeting.
+ * EN VIVO desde el 30 de noviembre. lib/loyalty/engine.ts registra los
+ * créditos en cada pedido y guarda el nivel; esto decide cuál es.
  *
  * The idea the paid membership never had: a tier is EARNED and has to be
  * kept. Credits count only while they are recent, so a customer who stops
@@ -207,4 +205,4 @@ export function describeStanding(s: Standing, locale: string): string {
  * referral may stand in for a purchase — all have to be settled before it
  * can be anything but false.
  */
-export const KLC_LIVE = false;
+export const KLC_LIVE = true;

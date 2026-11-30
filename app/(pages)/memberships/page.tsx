@@ -5,6 +5,7 @@ import { membershipPlansQuery } from "@/sanity/lib/queries";
 import { MembershipsHero } from "@/components/membership/MembershipsHero";
 import { ClubTiers } from "@/components/membership/ClubTiers";
 import { KLC_PUBLIC_ROADMAP } from "@/lib/feature-flags";
+import { effectiveClubTier } from "@/lib/loyalty/engine";
 import { MembershipBenefitsGrid } from "@/components/membership/MembershipBenefitsGrid";
 import { MembershipFAQ } from "@/components/membership/MembershipFAQ";
 import { ClubRoadmap } from "@/components/membership/ClubRoadmap";
@@ -33,7 +34,11 @@ export default async function MembershipsPage() {
       : null,
   ]);
 
-  const currentTier = currentMembership?.tier ?? "BASICO";
+  // El nivel ganado, no el comprado: es el que la página promete.
+  const currentTier = await effectiveClubTier(
+    userId,
+    (currentMembership?.tier as any) ?? "BASICO"
+  );
 
   return (
     <>

@@ -44,6 +44,7 @@ import {
 import { orderLeadHours, orderIsReadyNow } from "@/lib/products/ready-now";
 import { earnsCoupon, couponDocument } from "@/lib/coupons/discover-bread";
 import { stockDecrements, needsClamp } from "@/lib/products/stock";
+import { recordOrderCredits, effectiveClubTier } from "@/lib/loyalty/engine";
 
 /**
  * The categories whose products follow the cake schedule. A cake in the
@@ -240,7 +241,9 @@ export async function POST(req: Request) {
       })
     : null;
 
-  const tier = effectiveTier(user?.membership);
+  // El mejor entre lo que ganó y lo que pagó. Nadie baja de lo que
+  // compró, y sube solo cuando lo alcanza.
+  const tier = await effectiveClubTier(user?.id ?? null, effectiveTier(user?.membership));
   const hasUsedFirstFreeDelivery = (user?.orders?.length ?? 0) > 0;
 
   // Persist the phone number a logged-in user just entered (no phone on file yet)
@@ -881,6 +884,17 @@ paymentId = result.payment?.id ?? undefined;
         console.error("[discover-bread] could not create the coupon:", err);
       }
     }
+
+    // Los KLC que deja este pedido: la compra, el gasto acumulado, las
+    // familias que descubrió, y el crédito de quien lo invitó si ésta
+    // es su primera compra. Falla en silencio: el cliente ya pagó y
+    // perder su orden por un crédito de lealtad sería el peor
+    // intercambio posible.
+    await recordOrderCredits({
+      userId: user?.id ?? null,
+      orderId: order.id,
+      lines: items.map((it) => ({ categorySlugs: it.categorySlugs ?? [] })),
+    });
 
     // Take what was sold off the shelf (Situación 13).
     //

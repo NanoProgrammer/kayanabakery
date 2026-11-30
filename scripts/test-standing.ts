@@ -54,7 +54,9 @@ const buys = (count: number, startDaysAgo = 10): PurchaseRecord[] =>
 console.log("\nStanding: keeping a tier, and losing it\n");
 
 console.log("  nothing is live");
-check("the switch is off", KLC_LIVE, false);
+// Encendido el 30 de noviembre: lib/loyalty/engine.ts registra los
+// créditos en cada pedido y guarda el nivel.
+check("the engine is live", KLC_LIVE, true);
 
 console.log("\n  credits age out");
 check("recent credits count", liveCredits([ev(10, 30, "a")], now), 10);

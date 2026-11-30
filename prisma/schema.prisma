@@ -56,6 +56,12 @@ model User {
 
   // Membership
   membership            Membership?
+
+  // Karyana Loyalty Club. Ambas son relaciones, no columnas: la tabla
+  // users no cambia de forma, así que si la migración no se corre, lo
+  // único que falla es el KLC — no el login ni el checkout.
+  klcEvents             KlcEvent[]
+  klcStanding           KlcStanding?
   pointsBalance         Int     @default(0)
   pointsBirthdayClaimed Int?    // year of last birthday claim (e.g. 2026)
 
@@ -635,4 +641,67 @@ model Nomination {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+
+// ─── Karyana Loyalty Club ────────────────────────────────────────────
+//
+// Los créditos que suben de nivel. No son dinero y no se canjean: eso
+// son los Karyana Points, que viven aparte y siguen igual.
+//
+// Cada evento guarda POR QUÉ se dio el crédito y una referencia única,
+// y el índice único sobre (userId, kind, ref) es lo que hace que todo
+// esto se pueda recalcular sin pagar dos veces lo mismo. Un webhook
+// repetido, un reintento o una pasada del cron escriben el mismo
+// evento y el segundo no hace nada.
+
+enum KlcKind {
+  PURCHASE
+  SPEND
+  REFERRAL
+  EXPLORATION
+}
+
+model KlcEvent {
+  id      String  @id @default(cuid())
+  userId  String
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind    KlcKind
+  credits Int
+
+  /// Qué lo causó: el id del pedido, el tramo de gasto, la familia
+  /// descubierta o la persona invitada. Con `kind` forma la llave que
+  /// impide el duplicado.
+  ref String
+
+  /// Para poder rastrear un crédito hasta su pedido sin adivinar.
+  orderId String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, kind, ref])
+  @@index([userId, createdAt])
+}
+
+/// El nivel que el cliente tiene hoy, y desde cuándo.
+///
+/// Se guarda en vez de calcularse en cada página porque el decaimiento
+/// se mide desde la última vez que los números SÍ alcanzaban: sin esa
+/// fecha no hay periodo de gracia, solo una caída de un día para otro.
+model KlcStanding {
+  userId String @id
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tier String @default("BASICO")
+
+  /// La última vez que los créditos justificaron este nivel. La gracia
+  /// se cuenta desde aquí.
+  heldSince DateTime @default(now())
+
+  credits          Int @default(0)
+  personalPurchases Int @default(0)
+
+  updatedAt DateTime @updatedAt
+
+  @@index([tier])
 }

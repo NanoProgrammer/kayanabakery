@@ -15,8 +15,9 @@ const schema = z.object({
   // Length only: a password is the one field whose contents are nobody's
   // business, and rules about its shape make it weaker, not stronger.
   password: z.string().min(8, "Use at least 8 characters").max(200),
+  // Direct signups send null. Referral signups still require verification below.
+  turnstileToken: z.string().max(2048).nullish(),
   // The form sends an empty string when there is no referral.
-  turnstileToken: z.string().max(2048).optional(),
   refCode: z.preprocess(
     (value) => typeof value === "string" && field.cleanText(value) === "" ? undefined : value,
     field.code.optional()

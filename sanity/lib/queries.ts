@@ -126,13 +126,26 @@ export const homePromoQuery = groq`
   }
 `;
 
+// ── HERO PROMO SLIDES ──
+// Inside their dates and switched on. `enabled != false` so a slide saved before
+// the toggle existed still shows.
+export const activePromoSlidesQuery = groq`
+  *[_type == "promoSlide" && enabled != false
+    && (!defined(startsAt) || dateTime(startsAt) <= dateTime(now()))
+    && (!defined(endsAt) || dateTime(endsAt) >= dateTime(now()))
+  ] | order(order asc, _createdAt desc) [0...8] {
+    _id, title, image, mobileImage, href,
+    ctaLabel, ctaLabelEs, alt, altEs
+  }
+`;
+
 // ── SITE SETTINGS ──
 export const siteSettingsQuery = groq`
   *[_type == "siteSettings"][0] {
     announcementBar, announcementBarEs,
     heroTitle, heroTitleEs,
     heroSubtitle, heroSubtitleEs,
-    heroImage, referralDiscount,
+    heroImage, referralDiscount, seasonalTheme,
     pickupAddress, contactPhone, contactEmail,
     deliveryFreeMinSE
   }

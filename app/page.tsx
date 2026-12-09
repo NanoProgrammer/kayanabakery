@@ -16,6 +16,7 @@ import {
   featuredProductsQuery,
   upcomingEventsQuery,
   homePromoQuery,
+  activePromoSlidesQuery,
   siteSettingsQuery,
   featuredTestimonialsQuery,
   featuredGoogleReviewsQuery,
@@ -23,11 +24,13 @@ import {
 } from "@/sanity/lib/queries";
 import { selectCakes, selectBreadBoxes } from "@/lib/products/home-sections";
 import { readSales } from "@/lib/products/sales";
+import { isChristmasSeason } from "@/lib/seasonal";
 import type {
   Category,
   Product,
   BakeryEvent,
   HomePromo,
+  PromoSlide,
   SiteSettings,
   Testimonial,
   GoogleReview,
@@ -46,6 +49,7 @@ export default async function HomePage() {
     reviews,
     allProducts,
     sales,
+    promoSlides,
   ] = await Promise.all([
     sanityFetch<Category[]>({
       query: featuredCategoriesQuery,
@@ -87,6 +91,12 @@ export default async function HomePage() {
     }),
     // Lo más vendido primero, igual que el shop.
     readSales(),
+    // Promotions the bakery uploaded in Studio. A failure here must never take
+    // the home page down: no promos just means the usual hero.
+    sanityFetch<PromoSlide[]>({
+      query: activePromoSlidesQuery,
+      tags: ["promoSlide"],
+    }).catch(() => [] as PromoSlide[]),
   ]);
 
   const cakes = selectCakes((allProducts ?? []) as any[], sales) as unknown as Product[];
@@ -94,7 +104,12 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero settings={settings} categories={categories} />
+      <Hero
+        settings={settings}
+        categories={categories}
+        promoSlides={promoSlides ?? []}
+        christmas={isChristmasSeason(settings?.seasonalTheme)}
+      />
       {/* Situación 9: cakes first, to sell more of them. */}
       <CakesSpotlight cakes={cakes ?? []} />
       {/* The second door the brief names, right behind the first. */}

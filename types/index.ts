@@ -76,6 +76,18 @@ export type HomePromo = {
   validUntil?: string;
 };
 
+export type PromoSlide = {
+  _id: string;
+  title: string;
+  image: any;
+  mobileImage?: any;
+  href?: string;
+  ctaLabel?: string;
+  ctaLabelEs?: string;
+  alt?: string;
+  altEs?: string;
+};
+
 export type SiteSettings = {
   announcementBar?: string[];
   announcementBarEs?: string[];
@@ -84,6 +96,8 @@ export type SiteSettings = {
   heroSubtitle?: string;
   heroSubtitleEs?: string;
   heroImage?: any;
+  /** "auto" (Dec 1 – Jan 6), "christmas" (always) or "off". */
+  seasonalTheme?: "auto" | "christmas" | "off";
   referralDiscount?: number;
   pickupAddress?: string;
   contactPhone?: string;

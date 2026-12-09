@@ -135,7 +135,8 @@ export function canBookSlot(
 
 /**
  * Determine if the customer qualifies for FREE first delivery.
- * Rule: SE-flagged address + has never had a delivery before.
+ * Rule: has never had a delivery before. `isSE` is kept for callers that still
+ * pass it; the area no longer matters (see lib/checkout/pricing.ts).
  */
 export function qualifiesForFreeFirstDelivery({
   isSE,
@@ -144,5 +145,6 @@ export function qualifiesForFreeFirstDelivery({
   isSE: boolean;
   hasPreviousDelivery: boolean;
 }): boolean {
-  return isSE && !hasPreviousDelivery;
+  void isSE;
+  return !hasPreviousDelivery;
 }

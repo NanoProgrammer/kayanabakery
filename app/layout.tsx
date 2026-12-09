@@ -21,6 +21,8 @@ import type { SiteSettings, PopupBanner } from "@/types";
 import { auth } from "@/lib/auth/auth";
 import { SessionProvider } from "next-auth/react";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
+import { Snowfall, ChristmasLights } from "@/components/seasonal/ChristmasDecor";
+import { isChristmasSeason } from "@/lib/seasonal";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -91,6 +93,8 @@ export default async function RootLayout({
     auth(),
   ]);
 
+  const christmas = isChristmasSeason(settings?.seasonalTheme);
+
   const announcements =
     locale === "es" && settings?.announcementBarEs?.length
       ? settings.announcementBarEs
@@ -104,6 +108,8 @@ export default async function RootLayout({
       <body className="bg-cream text-ink antialiased">
         <SessionProvider session={session}>
           <LocaleProvider initial={locale}>
+            {christmas && <ChristmasLights />}
+            {christmas && <Snowfall />}
             {announcements.length > 0 && (
               <AnnouncementBar messages={announcements} />
             )}

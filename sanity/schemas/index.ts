@@ -3,6 +3,7 @@ import { productOption, productOptionChoice } from "./productOption";
 import { category } from "./category";
 import { event } from "./event";
 import { homePromo } from "./homePromo";
+import { promoSlide } from "./promoSlide";
 import { siteSettings } from "./siteSettings";
 import { testimonial } from "./testimonial";
 import { faq } from "./faq";
@@ -23,6 +24,7 @@ export const schemaTypes = [
   category,
   event,
   homePromo,
+  promoSlide,
   testimonial,
   googleReview,
   // Marketing

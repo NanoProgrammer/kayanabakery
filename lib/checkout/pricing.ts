@@ -4,7 +4,10 @@
  * All amounts in CENTS.
  *
  * Free delivery tiers: Artesano at $32+, Selecto/Legendario at $25+.
- * Básico: pays per delivery ($7), first free in SE Calgary.
+ * Básico: pays per delivery ($7), EXCEPT the first delivery, which is free for
+ * any signed-in customer wherever they live. It used to be free only in SE
+ * Calgary, so a first-time customer anywhere else was charged $7 on the order
+ * the bakery most wants them to place.
  */
 
 import { TIERS, pointsToCents, type MembershipTier } from "@/lib/membership/tiers";
@@ -60,6 +63,7 @@ export type PricingBreakdown = {
     | null
     | "MEMBER_FREE_DELIVERY"
     | "FIRST_SE_DELIVERY"
+    | "FIRST_DELIVERY"
     | "COUPON_FREE_SHIPPING"
     | "PICKUP";
   /** Extra fee for priority (before-6-PM) delivery slot. 0 if standard slot or free tier */
@@ -200,8 +204,10 @@ export function computePricing(input: PricingInput): PricingBreakdown {
       subtotalAfterDiscounts >= tierData.freeDeliveryMinOrderCents
     ) {
       freeDeliveryReason = "MEMBER_FREE_DELIVERY";
-    } else if (input.isSouthEastCalgary && !input.hasUsedFirstFreeDelivery) {
-      freeDeliveryReason = "FIRST_SE_DELIVERY";
+    } else if (!input.hasUsedFirstFreeDelivery) {
+      // Automatic: no area check, no code to type. SE keeps its own reason so
+      // orders already stored with it still read the same.
+      freeDeliveryReason = input.isSouthEastCalgary ? "FIRST_SE_DELIVERY" : "FIRST_DELIVERY";
     } else {
       deliveryFeeCents = baseDelivery;
     }

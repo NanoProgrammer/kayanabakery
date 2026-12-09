@@ -1,28 +1,12 @@
 import { NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { z } from "zod";
-import * as field from "@/lib/validation/fields";
+import { registerSchema as schema } from "@/lib/auth/register-schema";
 import { syncUserRegistered } from "@/lib/brevo/sync";
 import { syncCustomerToSanity } from "@/lib/sanity/sync-customers";
 import { getServerLocale } from "@/lib/i18n/server";
 import { auth } from "@/lib/auth/auth";
 import { sendReferralVerificationEmail } from "@/lib/referrals/verification";
-
-const schema = z.object({
-  name: field.personName,
-  email: field.email,
-  // Length only: a password is the one field whose contents are nobody's
-  // business, and rules about its shape make it weaker, not stronger.
-  password: z.string().min(8, "Use at least 8 characters").max(200),
-  // Direct signups send null. Referral signups still require verification below.
-  turnstileToken: z.string().max(2048).nullish(),
-  // The form sends an empty string when there is no referral.
-  refCode: z.preprocess(
-    (value) => typeof value === "string" && field.cleanText(value) === "" ? undefined : value,
-    field.code.optional()
-  ),
-});
 
 export async function POST(req: Request) {
   // Creating an account requires not having one open. The sign-up page is

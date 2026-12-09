@@ -53,6 +53,23 @@ export const siteSettings = defineType({
       rows: 2,
     }),
     defineField({
+      name: "seasonalTheme",
+      title: "Seasonal decorations",
+      type: "string",
+      group: "settings",
+      description:
+        "Falling snow, string lights and a greeting. Automatic turns on by itself on Dec 1 and off after Jan 6 (Calgary time).",
+      options: {
+        layout: "radio",
+        list: [
+          { title: "Automatic (Dec 1 – Jan 6)", value: "auto" },
+          { title: "Always on", value: "christmas" },
+          { title: "Off", value: "off" },
+        ],
+      },
+      initialValue: "auto",
+    }),
+    defineField({
       name: "heroImage",
       title: "Hero image",
       type: "image",

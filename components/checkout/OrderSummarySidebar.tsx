@@ -81,6 +81,8 @@ export function OrderSummarySidebar({
               ? locale === "es" ? "GRATIS · MIEMBRO" : "FREE · MEMBER"
               : pricing.freeDeliveryReason === "FIRST_SE_DELIVERY"
               ? locale === "es" ? "GRATIS · 1RA SE" : "FREE · 1ST SE"
+              : pricing.freeDeliveryReason === "FIRST_DELIVERY"
+              ? locale === "es" ? "GRATIS · 1RA ENTREGA" : "FREE · 1ST DELIVERY"
               : pricing.freeDeliveryReason === "COUPON_FREE_SHIPPING"
               ? locale === "es" ? "GRATIS · CUPÓN" : "FREE · COUPON"
               : locale === "es" ? "GRATIS" : "FREE"

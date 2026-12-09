@@ -224,3 +224,72 @@
   select.input-field {
     @apply appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%234A2E17%22%20d%3D%22M6%208L1%203h10z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:12px] bg-[right_16px_center] bg-no-repeat pr-10;
   }
+
+/* ───────────────────────── Christmas ─────────────────────────
+   components/seasonal/ChristmasDecor.tsx. Pure CSS. Snow sits above the page
+   (z-45) but under the cart drawer, the popups and the header. */
+.xmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+}
+.xmas-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: #fff;
+  /* The page is cream, so a plain white flake would vanish: a hairline of cool
+     grey and a soft shadow keep it visible on light and dark sections alike. */
+  box-shadow: 0 0 0 1px rgb(120 150 180 / 0.35), 0 1px 4px rgb(60 90 120 / 0.35);
+  animation-name: xmas-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes xmas-fall {
+  0% { transform: translate3d(0, -5vh, 0); }
+  50% { transform: translate3d(var(--drift, 0px), 50vh, 0); }
+  100% { transform: translate3d(calc(var(--drift, 0px) * -0.5), 105vh, 0); }
+}
+
+.xmas-lights {
+  position: relative;
+  height: 14px;
+  /* the wire */
+  background-image: linear-gradient(to bottom, transparent 6px, #5b4636 6px 7px, transparent 7px);
+}
+.xmas-lights::before,
+.xmas-lights::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-size: 120px 14px;
+  background-repeat: repeat-x;
+  animation: xmas-twinkle 1.8s ease-in-out infinite alternate;
+}
+.xmas-lights::before {
+  background-image:
+    radial-gradient(circle at 10px 8px, #c8242c 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at 70px 8px, #2e8b57 0 3.5px, transparent 4.5px);
+}
+.xmas-lights::after {
+  background-image:
+    radial-gradient(circle at 40px 8px, #f2b632 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at 100px 8px, #3b82c4 0 3.5px, transparent 4.5px);
+  animation-delay: 0.9s;
+}
+@keyframes xmas-twinkle {
+  0% { opacity: 1; }
+  100% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow { display: none; }
+  .xmas-lights::before,
+  .xmas-lights::after { animation: none; }
+}
+@media print {
+  .xmas-snow, .xmas-lights { display: none; }
+}

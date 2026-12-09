@@ -99,7 +99,10 @@
     "print:unstick": "npx tsx scripts/print-stuck.ts",
     "import:phones": "npx tsx scripts/import-contact-phones.ts",
     "import:phones:apply": "npx tsx scripts/import-contact-phones.ts --apply",
-    "test:language": "npx tsx scripts/test-customer-language.ts"
+    "test:language": "npx tsx scripts/test-customer-language.ts",
+    "test:first-delivery": "npx tsx scripts/test-first-delivery.ts",
+    "test:register": "npx tsx scripts/test-register-null-token.ts",
+    "test:seasonal": "npx tsx scripts/test-seasonal.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.7.4",

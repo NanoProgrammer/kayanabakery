@@ -12,6 +12,7 @@ import {
   Layers,
   ShoppingBag,
   ClipboardList,
+  Image as ImageIcon,
 } from "lucide-react";
 
 export const karyanaStructure = (S: StructureBuilder) =>
@@ -72,6 +73,9 @@ export const karyanaStructure = (S: StructureBuilder) =>
           S.list()
             .title("Marketing")
             .items([
+              S.documentTypeListItem("promoSlide")
+                .title("Hero promo slides")
+                .icon(ImageIcon),
               S.documentTypeListItem("homePromo")
                 .title("Home promo banner")
                 .icon(Megaphone),

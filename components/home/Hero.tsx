@@ -7,7 +7,7 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale } from "@/lib/i18n/locale-provider";
 import { urlFor } from "@/sanity/lib/image";
 import { cn } from "@/lib/utils";
-import type { SiteSettings, Category } from "@/types";
+import type { SiteSettings, Category, PromoSlide } from "@/types";
 
 /**
  * El vídeo se quitó.
@@ -24,23 +24,46 @@ import type { SiteSettings, Category } from "@/types";
  */
 type Slide =
   | { type: "info" }
-  | { type: "category"; category: Category };
+  | { type: "category"; category: Category }
+  | { type: "promo"; promo: PromoSlide };
+
+/** How long each kind of slide stays up. A promo carries its own text, so it
+ *  needs time to be read; the others keep the pace they always had. */
+const PROMO_MS = 6500;
+const DEFAULT_MS = 1500;
+
+/** urlFor throws on a broken asset reference; one bad promo must not blank the home page. */
+function safeUrl(source: any, width: number, fit: "max" | "crop" = "max"): string | null {
+  try {
+    return source ? urlFor(source).width(width).fit(fit).url() : null;
+  } catch {
+    return null;
+  }
+}
 
 export function Hero({
   settings,
   categories,
+  promoSlides,
+  christmas = false,
 }: {
   settings?: SiteSettings;
   categories?: Category[];
+  /** Promotions picked in Studio. When there are any, they take the place of the category photos. */
+  promoSlides?: PromoSlide[];
+  christmas?: boolean;
 }) {
   const { t, locale } = useLocale();
 
+  const promos = (promoSlides ?? []).filter((p) => safeUrl(p.image, 1920));
   const slides: Slide[] = [
     { type: "info" },
-    ...(categories ?? [])
-      .filter((c) => c.image)
-      .slice(0, 5)
-      .map((c) => ({ type: "category" as const, category: c })),
+    ...(promos.length
+      ? promos.map((promo) => ({ type: "promo" as const, promo }))
+      : (categories ?? [])
+          .filter((c) => c.image)
+          .slice(0, 5)
+          .map((c) => ({ type: "category" as const, category: c }))),
   ];
 
   const [current, setCurrent] = useState(0);
@@ -57,7 +80,7 @@ export function Hero({
 
   useEffect(() => {
     if (paused) return;
-    const timer = setTimeout(next, 1500);
+    const timer = setTimeout(next, slides[current]?.type === "promo" ? PROMO_MS : DEFAULT_MS);
     return () => clearTimeout(timer);
   }, [current, paused, next, slides]);
 
@@ -118,7 +141,12 @@ export function Hero({
               />
             )}
 
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/35 to-ink/5" />
+            {/* A promo is already a finished picture: no darkening over it. */}
+            {slide.type !== "promo" && (
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/35 to-ink/5" />
+            )}
+
+            {slide.type === "promo" && <PromoSlideView promo={slide.promo} locale={locale} priority={i === 1} />}
 
             {/* ── Content ── */}
 
@@ -126,6 +154,13 @@ export function Hero({
             {slide.type === "info" && (
               <div className="absolute inset-0 flex items-end pb-20 md:items-center md:pb-0">
                 <div className="container-bakery text-cream">
+                  {christmas && (
+                    <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-cream/15 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] backdrop-blur-sm">
+                      <span aria-hidden>🎄</span>
+                      {locale === "es" ? "Feliz Navidad desde Karyana" : "Merry Christmas from Karyana"}
+                      <span aria-hidden>🎄</span>
+                    </p>
+                  )}
                   <h1 className="max-w-3xl font-display text-5xl leading-[1.05] md:text-6xl lg:text-7xl">
                     {title.split("\n").map((line, li, arr) => (
                       <span key={li} className="block">
@@ -242,5 +277,76 @@ export function Hero({
         </div>
       </div>
     </section>
+  );
+}
+
+
+/**
+ * One promotion. The picture is shown WHOLE (object-contain) over a blurred,
+ * enlarged copy of itself, because pictures made with ChatGPT or any other AI
+ * have their text drawn inside them — cropping to fill the screen would cut the
+ * words off, and the aspect ratio of what the bakery uploads is not ours to choose.
+ */
+function PromoSlideView({
+  promo,
+  locale,
+  priority,
+}: {
+  promo: PromoSlide;
+  locale: string;
+  priority: boolean;
+}) {
+  const alt = (locale === "es" && promo.altEs) || promo.alt || promo.title;
+  const label = (locale === "es" && promo.ctaLabelEs) || promo.ctaLabel;
+  const wide = safeUrl(promo.image, 1920);
+  const tall = safeUrl(promo.mobileImage, 1200);
+  const blur = safeUrl(tall ?? promo.image, 480);
+  if (!wide) return null;
+
+  const picture = (
+    <>
+      {blur && (
+        <Image
+          src={blur}
+          alt=""
+          aria-hidden
+          fill
+          sizes="100vw"
+          className="scale-125 object-cover opacity-70 blur-2xl"
+        />
+      )}
+      {/* A phone-specific picture, when there is one, replaces the wide one below md. */}
+      {tall && (
+        <Image src={tall} alt={alt} fill priority={priority} sizes="100vw" className="object-contain md:hidden" />
+      )}
+      <Image
+        src={wide}
+        alt={tall ? "" : alt}
+        aria-hidden={tall ? true : undefined}
+        fill
+        priority={priority}
+        sizes="100vw"
+        className={cn("object-contain", tall && "hidden md:block")}
+      />
+      {label && (
+        <span className="absolute bottom-16 left-1/2 z-10 -translate-x-1/2 rounded-full bg-cream px-6 py-3 text-sm font-medium text-ink shadow-lg">
+          {label} →
+        </span>
+      )}
+    </>
+  );
+
+  if (!promo.href) return <div className="absolute inset-0 bg-ink">{picture}</div>;
+
+  const external = /^https?:\/\//.test(promo.href);
+  const className = "absolute inset-0 block bg-ink";
+  return external ? (
+    <a href={promo.href} target="_blank" rel="noopener noreferrer" aria-label={alt} className={className}>
+      {picture}
+    </a>
+  ) : (
+    <Link href={promo.href} aria-label={alt} className={className}>
+      {picture}
+    </Link>
   );
 }

@@ -104,6 +104,10 @@ export async function sendOrderEmails(orderId: string): Promise<void> {
       ? locale === "es"
         ? "GRATIS · 1RA SE"
         : "FREE · 1ST SE"
+      : order.freeDeliveryReason === "FIRST_DELIVERY"
+      ? locale === "es"
+        ? "GRATIS · 1RA ENTREGA"
+        : "FREE · 1ST DELIVERY"
       : locale === "es"
       ? "GRATIS"
       : "FREE";

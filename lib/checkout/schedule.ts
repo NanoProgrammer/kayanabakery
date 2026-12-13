@@ -8,7 +8,7 @@
  *
  * DELIVERY:
  *   Tue–Sat: two windows → 6:00–8:00 PM, 7:00–9:00 PM (max 5 per slot)
- *   Sunday:  1:00–3:00 PM (max 10 per slot)
+ *   Sunday:  1:00–3:00 PM (max 5 per slot)
  *
  * PICKUP hours now live in lib/checkout/pickup-windows.ts, which is the one
  * source the picker, the server and the lead-time check all read. The
@@ -160,7 +160,7 @@ const ALL_DELIVERY_WINDOWS: DeliveryWindowDef[] = [
   { dayOfWeek: 5, startHour: 19, startMinute: 0, endHour: 21, endMinute: 0, capacity: 5, label: "7–9 PM" },
   { dayOfWeek: 6, startHour: 19, startMinute: 0, endHour: 21, endMinute: 0, capacity: 5, label: "7–9 PM" },
   // ── Sunday ───────────────────────────────────────────────────
-  { dayOfWeek: 0, startHour: 13, startMinute: 0, endHour: 15, endMinute: 0, capacity: 10, label: "1–3 PM" },
+  { dayOfWeek: 0, startHour: 13, startMinute: 0, endHour: 15, endMinute: 0, capacity: 5, label: "1–3 PM" },
 ];
 
 export const DELIVERY_WINDOWS: DeliveryWindowDef[] = EVENING_ONLY

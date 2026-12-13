@@ -86,6 +86,21 @@ export async function GET() {
         }
       }
 
+      // The schedule in code is the source of truth for capacity. Rows are
+      // created weeks ahead, so without this a capacity change in
+      // lib/checkout/schedule.ts would only reach slots created afterwards.
+      if (dbSlot && dbSlot.capacity !== def.capacity) {
+        try {
+          await prisma.deliverySlot.update({
+            where: { id: dbSlot.id },
+            data: { capacity: def.capacity },
+          });
+          dbSlot = { ...dbSlot, capacity: def.capacity };
+        } catch (e: any) {
+          console.error("[checkout/slots] capacity sync failed:", e.message);
+        }
+      }
+
       if (!dbSlot || !dbSlot.isOpen) continue;
 
       const reserved = (dbSlot as any)._count?.orders ?? 0;

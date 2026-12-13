@@ -67,7 +67,7 @@ console.log("\n  cakes keep their own windows and their own notice");
 // The product's "Lead time (hours)" in Studio is the rule. A cake saying 4
 // waits 4; the bread floor must not overrule Karyana's own schedule.
 check("a cake order has four windows", windowsForDate("2026-11-20", true).map((w) => `${w.startHour}-${w.endHour}`), ["11-13", "13-15", "15-17", "17-19"]);
-check("...on a Sunday too", windowsForDate("2026-11-22", true).length, 4);
+check("...but only 1–3 PM on a Sunday", windowsForDate("2026-11-22", true).map((w) => `${w.startHour}-${w.endHour}`), ["13-15"]);
 check("there are four cake windows defined", CAKE_PICKUP_WINDOWS.length, 4);
 check("a 4-hour cake waits 4, not 8", effectivePickupLeadHours(4, true), 4);
 check("a 12-hour cake waits 12", effectivePickupLeadHours(12, true), 12);
@@ -145,3 +145,9 @@ check("...and in winter", bakeryHour(atBakeryHour("2026-01-15", 19)), 19);
 
 console.log(`\n  ${passed} passed, ${failed} failed\n`);
 if (failed) process.exit(1);
+
+// Sundays: only 1–3 PM, for cakes as well as bread.
+check("a Sunday cake order gets one window", windowsForDate("2026-12-20", true).length, 1);
+check("...and it is 1–3 PM", windowsForDate("2026-12-20", true)[0]?.startHour, 13);
+check("a Saturday cake order still gets four", windowsForDate("2026-12-19", true).length, 4);
+check("11–1 is refused on a Sunday", findWindow("2026-12-20", "11:00 AM – 1:00 PM", true), null);

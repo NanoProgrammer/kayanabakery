@@ -9,7 +9,7 @@
  * sell gets sold. Everything reads from here now.
  *
  *   Monday to Saturday   4-6 PM, 6-8 PM, 7-9 PM
- *   Sunday               1-3 PM
+ *   Sunday               1-3 PM (cakes too)
  *
  * All times America/Edmonton.
  */
@@ -97,12 +97,21 @@ export const CAKE_PICKUP_WINDOWS: { startHour: number; endHour: number }[] = [
   { startHour: 17, endHour: 19 },
 ];
 
+/** Sunday's only window, for bread and cakes alike: 1–3 PM. */
+const SUNDAY_START = 13;
+const SUNDAY_END = 15;
+
 /** Every window that day has, in order, regardless of the time now. */
 export function windowsForDate(dateStr: string, hasCake = false): PickupWindowDef[] {
   const dow = dayOfWeek(dateStr);
   if (dow === null) return [];
   if (hasCake) {
-    return CAKE_PICKUP_WINDOWS.map((w) => ({ dayOfWeek: dow, ...w }));
+    // Sundays the bakery only hands over 1–3 PM, cakes included.
+    const cakeWindows =
+      dow === 0
+        ? CAKE_PICKUP_WINDOWS.filter((w) => w.startHour === SUNDAY_START && w.endHour === SUNDAY_END)
+        : CAKE_PICKUP_WINDOWS;
+    return cakeWindows.map((w) => ({ dayOfWeek: dow, ...w }));
   }
   return PICKUP_WINDOWS.filter((w) => w.dayOfWeek === dow).sort(
     (a, b) => a.startHour - b.startHour

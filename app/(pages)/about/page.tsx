@@ -42,7 +42,7 @@ export default function AboutPage() {
           </div>
           <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-canela-light">
             <Image
-              src="/logo.png"
+              src="/logo-640.webp"
               alt="Karyana"
               width={600}
               height={750}

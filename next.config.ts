@@ -2,7 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    formats: ["image/avif", "image/webp"],
+    // Sanity's CDN does the resizing; see lib/images/loader.ts for why.
+    loader: "custom",
+    loaderFile: "./lib/images/loader.ts",
     remotePatterns: [
       { protocol: "https", hostname: "cdn.sanity.io" },
       { protocol: "https", hostname: "karyanabakery.ca" },

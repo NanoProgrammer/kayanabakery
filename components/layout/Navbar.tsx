@@ -27,7 +27,7 @@ export function Navbar() {
       {/* Desktop layout */}
       <div className="container-bakery hidden h-20 items-center justify-between gap-4 lg:flex">
         <Link href="/" aria-label="Karyana Bakery" className="flex items-center gap-2">
-          <Image src="/logo.png" alt="Karyana Ruiz Bakery" width={90} height={90} priority className="h-24 w-24 object-contain" />
+          <Image src="/logo-256.webp" alt="Karyana Ruiz Bakery" width={90} height={90} priority className="h-24 w-24 object-contain" />
           <div className="flex flex-col leading-tight">
             <span className="font-display text-lg tracking-tight">Karyana Ruiz</span>
             <span className="font-script text-base text-canela-dark">Bakery</span>
@@ -104,7 +104,7 @@ export function Navbar() {
           className="flex min-w-0 flex-1 justify-center"
         >
           <Image
-            src="/logo.png"
+            src="/logo-256.webp"
             alt="Karyana Ruiz Bakery"
             width={90}
             height={90}
@@ -175,7 +175,7 @@ export function Navbar() {
         >
           <div className="flex items-center justify-between border-b border-canela/15 px-6 py-5">
             <Link href="/" className="flex items-center gap-2" onClick={() => setMobileOpen(false)}>
-              <Image src="/logo.png" alt="Karyana" width={40} height={40} className="h-8 w-8 object-contain" />
+              <Image src="/logo-256.webp" alt="Karyana" width={40} height={40} className="h-8 w-8 object-contain" />
               <span className="font-display text-lg">Karyana</span>
             </Link>
             <button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="rounded-full p-2 hover:bg-canela-light">

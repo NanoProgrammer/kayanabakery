@@ -16,6 +16,7 @@
  */
 
 import { isClosedDate } from "./closures";
+import { atBakeryHour, bakeryDay, dayOfWeek } from "./pickup-windows";
 
 import {
   addDays,
@@ -215,6 +216,18 @@ export function getPickupSlots({
   return slots;
 }
 
+/**
+ * The delivery windows for the coming days, as real moments in time.
+ *
+ * Each window's hours are Alberta wall-clock hours, so they are turned into
+ * instants with atBakeryHour, which knows the bakery's time zone. This used
+ * to call setHours on the server's own clock, and Vercel's clock is UTC: a
+ * Sunday 1–3 PM window was saved as 13:00 UTC, which is 7 AM in Calgary.
+ * The checkout showed the right label, but Studio, the kitchen ticket, the
+ * emails and the calendar all read the saved time and said 7–9 AM.
+ *
+ * `from` is the real current moment (no time-zone shifting needed).
+ */
 export function getDeliverySlotDefs({
   from = new Date(),
   daysAhead = 14,
@@ -226,25 +239,29 @@ export function getDeliverySlotDefs({
 } = {}): DeliverySlotOption[] {
   const earliest = new Date(from.getTime() + minLeadHours * 60 * 60 * 1000);
   const slots: DeliverySlotOption[] = [];
+  const seen = new Set<string>();
 
   for (let i = 0; i < daysAhead; i++) {
-    const day = startOfDay(addDays(from, i));
-    if (isClosedDate(format(day, "yyyy-MM-dd"))) continue;
-    const dow = day.getDay();
+    const dateStr = bakeryDay(new Date(from.getTime() + i * 86_400_000));
+    if (seen.has(dateStr)) continue; // a 25-hour day can repeat a date
+    seen.add(dateStr);
+    if (isClosedDate(dateStr)) continue;
+    const dow = dayOfWeek(dateStr);
+    // Noon UTC is the same calendar day everywhere, so it labels safely.
+    const labelDay = new Date(`${dateStr}T12:00:00Z`);
 
     for (const w of DELIVERY_WINDOWS) {
       if (dow !== w.dayOfWeek) continue;
-      const start = makeDateTime(day, w.startHour, w.startMinute);
-      const end = makeDateTime(day, w.endHour, w.endMinute);
+      const start = new Date(atBakeryHour(dateStr, w.startHour).getTime() + w.startMinute * 60_000);
+      const end = new Date(atBakeryHour(dateStr, w.endHour).getTime() + w.endMinute * 60_000);
       if (!isAfter(end, earliest)) continue;
 
-      const dateStr = format(day, "yyyy-MM-dd");
       const id = `${dateStr}_${String(w.startHour).padStart(2, "0")}-${String(w.startMinute).padStart(2, "0")}`;
 
       slots.push({
         id,
         date: dateStr,
-        dayLabel: format(day, "EEEE, MMM d"),
+        dayLabel: format(labelDay, "EEEE, MMM d"),
         windowLabel: `${formatTimeLabel(w.startHour, w.startMinute)} – ${formatTimeLabel(w.endHour, w.endMinute)}`,
         startISO: start.toISOString(),
         endISO: end.toISOString(),
@@ -257,4 +274,13 @@ export function getDeliverySlotDefs({
     }
   }
   return slots;
+}
+
+/**
+ * Where the old code put a window: the bakery's wall-clock hour read as UTC.
+ * Used once per slot to find rows saved before the fix and move them.
+ */
+export function legacySlotStart(dateStr: string, hour: number, minute: number): Date {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d, hour, minute, 0, 0));
 }

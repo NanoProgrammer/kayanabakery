@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getDeliverySlotDefs } from "@/lib/checkout/schedule";
+import { getDeliverySlotDefs, legacySlotStart } from "@/lib/checkout/schedule";
 
 /**
  * GET /api/checkout/slots
@@ -8,24 +8,19 @@ import { getDeliverySlotDefs } from "@/lib/checkout/schedule";
  * Returns delivery windows for the next 14 days with live capacity.
  * Lazy-creates DeliverySlot rows if they don't exist yet.
  */
-const EDMONTON_OFFSET_MS = -6 * 60 * 60 * 1000; // MDT = UTC-6
-
-function nowInEdmonton(): Date {
-  const utc = Date.now();
-  return new Date(utc + EDMONTON_OFFSET_MS);
-}
-
 export async function GET() {
   try {
-    // Use Edmonton local time so dates match what customers see in Calgary.
+    // getDeliverySlotDefs works in bakery time itself; it takes the real now.
     // Lead time filtering happens client-side (browser local time) for accuracy.
-    const slotDefs = getDeliverySlotDefs({ from: nowInEdmonton(), daysAhead: 21, minLeadHours: 0 });
+    const slotDefs = getDeliverySlotDefs({ from: new Date(), daysAhead: 21, minLeadHours: 0 });
 
     if (slotDefs.length === 0) {
       return NextResponse.json({ slots: [] });
     }
 
-    const minStart = new Date(slotDefs[0].startISO);
+    // Reach back far enough to also find rows saved by the old code, which put
+    // every window 6-7 hours early (see legacySlotStart).
+    const minStart = new Date(new Date(slotDefs[0].startISO).getTime() - 8 * 3_600_000);
     const maxEnd = new Date(slotDefs[slotDefs.length - 1].endISO);
 
     const existingSlots = await prisma.deliverySlot.findMany({
@@ -44,14 +39,41 @@ export async function GET() {
       },
     });
 
+    // Keyed by start AND end: the old code saved Tuesday's 7–9 PM window at
+    // 19:00 UTC, the same start as the real 1–2 PM window, so a start alone
+    // would match the wrong row.
+    const key = (start: Date, end: Date) => `${start.toISOString()}|${end.toISOString()}`;
     const slotMap = new Map(
-      existingSlots.map((s) => [s.startTime.toISOString(), s])
+      existingSlots.map((s: any) => [key(s.startTime, s.endTime), s])
     );
 
     const result = [];
 
     for (const def of slotDefs) {
-      let dbSlot = slotMap.get(new Date(def.startISO).toISOString());
+      let dbSlot = slotMap.get(key(new Date(def.startISO), new Date(def.endISO)));
+
+      // A row the old code saved at the wrong hour: move it to the real one.
+      // Its orders stay attached, so their tickets, emails and calendar
+      // entries show the right time from here on.
+      if (!dbSlot) {
+        const [hh, mm] = def.id.split("_")[1].split("-").map(Number);
+        const legacyStart = legacySlotStart(def.date, hh, mm);
+        const legacyEnd = new Date(
+          legacyStart.getTime() + (new Date(def.endISO).getTime() - new Date(def.startISO).getTime())
+        );
+        const legacy = slotMap.get(key(legacyStart, legacyEnd));
+        if (legacy) {
+          try {
+            await prisma.deliverySlot.update({
+              where: { id: legacy.id },
+              data: { startTime: new Date(def.startISO), endTime: new Date(def.endISO) },
+            });
+            dbSlot = { ...legacy, startTime: new Date(def.startISO), endTime: new Date(def.endISO) };
+          } catch (e: any) {
+            console.error("[checkout/slots] could not move legacy slot:", e.message);
+          }
+        }
+      }
 
       if (!dbSlot) {
         try {

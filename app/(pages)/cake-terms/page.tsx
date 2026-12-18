@@ -31,7 +31,7 @@ export default function CakeTermsPage() {
     {
       icon: Truck,
       title: "Entrega y recolección",
-      body: "Los pasteles pueden recogerse en nuestro punto de recolección en Southeast Calgary o enviarse (sujeto a disponibilidad de horarios). El cliente asume la responsabilidad del pastel una vez que sale de nuestras manos. No nos hacemos responsables de daños durante el transporte si el cliente elige recoger.",
+      body: "Los pasteles pueden recogerse en nuestra dirección, 32 Citadel Point NW, Calgary (no es una tienda; solo recolección con cita confirmada) o enviarse (sujeto a disponibilidad de horarios). El cliente asume la responsabilidad del pastel una vez que sale de nuestras manos. No nos hacemos responsables de daños durante el transporte si el cliente elige recoger.",
     },
     {
       icon: AlertTriangle,
@@ -62,7 +62,7 @@ export default function CakeTermsPage() {
     {
       icon: Truck,
       title: "Delivery and pickup",
-      body: "Cakes can be picked up at our Southeast Calgary location or delivered (subject to slot availability). The customer assumes responsibility once the cake leaves our hands. We are not responsible for damage during transport if the customer opts for pickup.",
+      body: "Cakes can be picked up at our address, 32 Citadel Point NW, Calgary (not a storefront; pickup by confirmed appointment only) or delivered (subject to slot availability). The customer assumes responsibility once the cake leaves our hands. We are not responsible for damage during transport if the customer opts for pickup.",
     },
     {
       icon: AlertTriangle,

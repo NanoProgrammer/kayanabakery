@@ -98,7 +98,11 @@ export function ContactPageClient({
             <ContactItem
               icon={MapPin}
               label="Calgary"
-              value="Southeast Calgary, AB"
+              value={
+                locale === "es"
+                  ? "Sin tienda física · Exclusivo en línea · Ubicados en el NW de Calgary"
+                  : "No storefront · Online exclusive · Located in NW Calgary"
+              }
             />
           </div>
         </div>

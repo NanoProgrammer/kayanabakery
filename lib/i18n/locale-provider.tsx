@@ -8,6 +8,7 @@ import {
   ReactNode,
   useCallback,
 } from "react";
+import { useRouter } from "next/navigation";
 import en from "@/messages/en.json";
 import es from "@/messages/es.json";
 
@@ -59,11 +60,22 @@ export function LocaleProvider({
     document.documentElement.lang = c;
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const setLocale = useCallback((l: Locale) => {
-    writeCookie(l);
-    setLocaleState(l);
-    document.documentElement.lang = l;
-  }, []);
+  const router = useRouter();
+
+  const setLocale = useCallback(
+    (l: Locale) => {
+      const changed = l !== readCookie();
+      writeCookie(l);
+      setLocaleState(l);
+      document.documentElement.lang = l;
+      // Server-rendered pages (blog, category, etc.) read the language from
+      // the cookie, so they only switch language when the server renders
+      // them again. Ask Next.js for a fresh render of the current page;
+      // client state (cart, scroll, open menus) is kept.
+      if (changed) router.refresh();
+    },
+    [router]
+  );
 
   const t = useCallback(
     (key: string, vars?: Record<string, string | number>) => {

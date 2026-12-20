@@ -84,8 +84,8 @@ export default function HowToOrderPage() {
         </h2>
         <p className="mt-3 max-w-2xl text-ink-soft">
           {locale === "es"
-            ? "Tu primer envío es gratis. Y si te haces miembro, tienes envío gratis siempre (con orden mínima)."
-            : "Your first delivery is free. And if you become a member, you get free delivery always (with minimum order)."}
+            ? "Con tu cuenta, tu primer envío es gratis. Después, el envío es gratis en pedidos desde $40, y desde menos al subir de nivel."
+            : "With an account, your first delivery is free. After that, delivery is free on orders of $40 or more, and the minimum drops as you level up."}
         </p>
         <Link href="/memberships" className="btn-gold mt-6 inline-flex">
           {locale === "es" ? "Ver membresías" : "See memberships"}

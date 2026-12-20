@@ -3,11 +3,14 @@
  * Pure functions — no DB, no fetch. Same logic client + server.
  * All amounts in CENTS.
  *
- * Free delivery tiers: Artesano at $32+, Selecto/Legendario at $25+.
- * Básico: pays per delivery ($7), EXCEPT the first delivery, which is free for
- * any signed-in customer wherever they live. It used to be free only in SE
- * Calgary, so a first-time customer anywhere else was charged $7 on the order
- * the bakery most wants them to place.
+ * Free delivery tiers: Básico at $40+, Artesano at $32+, Selecto/Legendario at
+ * $25+, measured on the subtotal after coupons and points.
+ * Básico under $40: pays per delivery ($7), EXCEPT the first delivery, which is
+ * free for any signed-in customer wherever they live. It used to be free only
+ * in SE Calgary, so a first-time customer anywhere else was charged $7 on the
+ * order the bakery most wants them to place.
+ * Guests have no tier, so they always pay. The priority-slot fee is separate
+ * and is still charged when the delivery itself is free.
  */
 
 import { TIERS, pointsToCents, type MembershipTier } from "@/lib/membership/tiers";

@@ -66,7 +66,7 @@ de $60 genera 60 / 120 / 240 / 300 puntos = $0.60 / $1.20 / $2.40 / $3.00.
 
 5. **Envío: mínimos y prioridad.** `MIN_DELIVERY_CENTS = 2500` ($25) es el
    mínimo para *poder* pedir envío, para todos los niveles. Los umbrales de
-   envío gratis son Artesano $32 y Selecto/Legendario $25. Es decir, un
+   envío gratis son Básico $40, Artesano $32 y Selecto/Legendario $25. Es decir, un
    Selecto alcanza envío gratis exactamente en el mínimo de pedido; un
    Artesano paga envío entre $25 y $31.99. Eso es lo que la sección D señala
    como «texto potencialmente contradictorio»: **no es contradictorio en el

@@ -475,6 +475,10 @@ export function CheckoutForm({
                     ? locale === "es" ? "Gratis desde $25 con tu plan" : "Free from $25 with your plan"
                     : user.tier === "ARTESANO"
                     ? locale === "es" ? "Gratis desde $32 · +$4.99 horario prioritario" : "Free from $32 · +$4.99 priority slot"
+                    : user.tier === "BASICO"
+                    ? user.hasUsedFirstFreeDelivery
+                      ? locale === "es" ? "$7 · Gratis desde $40" : "$7 · Free from $40"
+                      : locale === "es" ? "1ra entrega gratis · Después, gratis desde $40" : "1st delivery free · After that, free from $40"
                     : locale === "es" ? "$7 · 1ra gratis en SE Calgary" : "$7 · 1st free in SE Calgary"
                 }
               />

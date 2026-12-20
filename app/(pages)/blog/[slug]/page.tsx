@@ -3,7 +3,7 @@ import Image from "next/image";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { BLOG_POSTS, BLOG_KIND_LABEL, getBlogPost } from "@/lib/blog/posts";
-import { getBlogImagePools, resolveBlogImage } from "@/lib/blog/images";
+import { getBlogImageMap, resolveBlogImage } from "@/lib/blog/images";
 import { getFeaturedProductsForPost } from "@/lib/blog/products";
 import { ProductCard } from "@/components/product/ProductCard";
 import { OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from "@/sanity/lib/image";
@@ -27,11 +27,11 @@ export async function generateMetadata({
 
   const cookieStore = await cookies();
   const locale = cookieStore.get("karyana-lang")?.value === "es" ? "es" : "en";
-  const postIndex = BLOG_POSTS.findIndex((p) => p.slug === slug);
-  const imagePools = await getBlogImagePools();
+  const imageMap = await getBlogImageMap();
   const origin = await getRequestOrigin();
   const pageUrl = `${origin}/blog/${slug}`;
-  const resolved = resolveBlogImage(post.categorySlug, imagePools, postIndex);
+  // The 1200x630 crop is for social previews only — never shown on the page.
+  const resolved = resolveBlogImage(post, imageMap).og;
   const imageUrl = resolved.startsWith("/") ? `${origin}${resolved}` : resolved;
 
   const title = cleanMetaText(post.title[locale], 100) ?? "Karyana Bakery";
@@ -68,12 +68,15 @@ export default async function BlogPostPage({
 
   const cookieStore = await cookies();
   const locale = cookieStore.get("karyana-lang")?.value === "es" ? "es" : "en";
-  const [imagePools, featuredProducts] = await Promise.all([
-    getBlogImagePools(),
-    getFeaturedProductsForPost(post.categorySlug),
-  ]);
-  const postIndex = BLOG_POSTS.findIndex((p) => p.slug === post.slug);
-  const heroImage = resolveBlogImage(post.categorySlug, imagePools, postIndex);
+  const imageMap = await getBlogImageMap();
+  const image = resolveBlogImage(post, imageMap);
+  const heroImage = image.src;
+  // Posts about a category shop the category their photo's product is
+  // really filed under — "churros" and "boxes" aren't Sanity categories.
+  const shopCategorySlug = post.categorySlug
+    ? image.productCategorySlug ?? post.categorySlug
+    : null;
+  const featuredProducts = await getFeaturedProductsForPost(shopCategorySlug);
 
   return (
     <article className="container-bakery py-16 md:py-20">
@@ -96,7 +99,7 @@ export default async function BlogPostPage({
           {post.scriptTag[locale]}
         </p>
 
-        <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-3xl bg-canela-light">
+        <div className="relative mt-6 aspect-square overflow-hidden rounded-3xl bg-canela-light">
           <Image
             src={heroImage}
             alt={post.title[locale]}
@@ -107,9 +110,9 @@ export default async function BlogPostPage({
           />
         </div>
 
-        {post.categorySlug && (
+        {shopCategorySlug && (
           <Link
-            href={`/category/${post.categorySlug}`}
+            href={`/category/${shopCategorySlug}`}
             className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-canela-dark hover:underline"
           >
             {locale === "es" ? "Ver estos productos →" : "Shop these products →"}

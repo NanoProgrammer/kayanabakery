@@ -11,8 +11,14 @@ export type BlogBlock =
 export type BlogPost = {
   slug: string;
   kind: BlogKind;
-  /** Real Sanity category slug to pull a product photo from, or null for a generic header. */
+  /**
+   * Sanity category this post is about, or null. Drives the "Shop these
+   * products" link and featured products (via the photo's product category).
+   * No longer used to pick the header photo.
+   */
   categorySlug: string | null;
+  /** Sanity product slug whose photo is this post's header. One per post, never shared. */
+  imageProductSlug: string;
   title: { en: string; es: string };
   scriptTag: { en: string; es: string };
   metaDescription: { en: string; es: string };
@@ -27,6 +33,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "conchas-mexicanas-calgary",
     kind: "producto",
     categorySlug: "conchas",
+    imageProductSlug: "concha-talavera",
     title: {
       en: "Mexican Conchas in Calgary: The Guide We Owed You",
       es: "Conchas mexicanas en Calgary: la guía que te íbamos a deber",
@@ -50,7 +57,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h3", en: "Flavors we carry", es: "Sabores que manejamos" },
       { type: "p", en: "Vanilla and chocolate are the everyday classics, and we rotate seasonal flavors like strawberry throughout the year. See the full lineup — with real photos and pricing — in our conchas category.", es: "Vainilla y chocolate son los clásicos de toda la vida, pero rotamos sabores de temporada como fresa y, en ciertas épocas del año, ediciones especiales. Puedes verlas todas —con foto real y precio— en nuestra categoría de conchas." },
       { type: "h3", en: "How to get them in Calgary", es: "Cómo conseguirlas en Calgary" },
-      { type: "p", en: "We offer pickup and delivery across Calgary, with a free first delivery for SE Calgary. Order by the piece, or build a mixed box if your house has both vanilla and chocolate loyalists.", es: "Hacemos pickup y entrega dentro de Calgary, con envío gratis en el primer pedido para el sureste (SE) de la ciudad. Puedes ordenar por pieza o armar una caja mixta si en tu casa hay fans de la vainilla y del chocolate por igual." },
+      { type: "p", en: "We offer pickup and delivery across Calgary, and your first delivery is free for any signed-in customer, anywhere in Calgary. Order by the piece, or build a mixed box if your house has both vanilla and chocolate loyalists.", es: "Hacemos pickup y entrega dentro de Calgary, y tu primer envío es gratis si pides con tu cuenta, en cualquier parte de Calgary. Puedes ordenar por pieza o armar una caja mixta si en tu casa hay fans de la vainilla y del chocolate por igual." },
     ],
     ctaHref: "/category/conchas",
     ctaLabel: {
@@ -62,6 +69,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "pasteles-personalizados-calgary",
     kind: "producto",
     categorySlug: "cakes",
+    imageProductSlug: "hp-topper-cake",
     title: {
       en: "Custom Cakes in Calgary: From Quinceañeras to Baby Showers",
       es: "Pasteles personalizados en Calgary: de quinceañeras a baby showers",
@@ -97,6 +105,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "churros-mexicanos-calgary",
     kind: "producto",
     categorySlug: "churros",
+    imageProductSlug: "churros",
     title: {
       en: "Mexican Churros in Calgary: Crisp Outside, Soft Inside",
       es: "Churros mexicanos en Calgary: crujientes por fuera, suaves por dentro",
@@ -130,6 +139,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "pan-dulce-tradicional-calgary",
     kind: "producto",
     categorySlug: "traditional-mexican-bread",
+    imageProductSlug: "concha-amor",
     title: {
       en: "Traditional Mexican Pan Dulce: A Guide for Calgary Locals",
       es: "Pan dulce tradicional mexicano: guía para quienes viven en Calgary",
@@ -165,6 +175,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "membresia-panaderia-calgary",
     kind: "servicio",
     categorySlug: null,
+    imageProductSlug: "la-de-siempre",
     title: {
       en: "Bakery Membership in Calgary: How the Karyana Club Works",
       es: "Membresía de panadería en Calgary: cómo funciona el club Karyana",
@@ -174,21 +185,34 @@ export const BLOG_POSTS: BlogPost[] = [
       es: "pan fresco en tu semana, sin tener que acordarte de pedirlo",
     },
     metaDescription: {
-      en: "A look at Karyana Bakery's membership tiers in Calgary — perks, access to exclusive items, and automatic weekly bread delivery for the Selecto and Legendario plans.",
-      es: "Conoce los niveles de membresía de Karyana Bakery en Calgary: beneficios, acceso a productos exclusivos, y entrega semanal automática de pan para los planes Selecto y Legendario.",
+      en: "How the Karyana Club works in Calgary — no fee: the five levels are earned by buying bread. Free delivery, points, members-only access and the weekly Autoorder.",
+      es: "Cómo funciona el Karyana Club en Calgary: sin cuota, los cinco niveles se ganan comprando pan. Delivery gratis, puntos, acceso exclusivo y la Autoorden semanal.",
     },
     keywords: {
       en: ["bakery membership calgary", "bread subscription calgary", "weekly bread delivery calgary", "mexican bakery club", "karyana membership benefits"],
       es: ["membresía de panadería calgary", "suscripción de pan calgary", "entrega semanal de pan calgary", "club de panadería mexicana", "beneficios membresía karyana"],
     },
     body: [
-      { type: "p", en: "If pan dulce always disappears faster than expected at your house, Karyana Bakery's membership is built for exactly that: steady access, a few exclusive perks, and — at the top tiers — bread that shows up on its own, every week.", es: "Si en tu casa el pan dulce desaparece siempre más rápido de lo que crees, la membresía de Karyana Bakery está pensada para eso: acceso constante, algunos beneficios exclusivos, y —en los niveles más altos— pan que llega solo, cada semana." },
-      { type: "h3", en: "The tiers", es: "Los niveles" },
-      { type: "p", en: "The club runs through a few levels, from Básico up to Artesano, Selecto, and Legendario, each unlocking more as you go.", es: "El club tiene distintos escalones, desde el básico hasta Artesano, Selecto y Legendario, cada uno con más beneficios conforme subes." },
-      { type: "h3", en: "Automatic weekly delivery", es: "Entrega semanal automática" },
-      { type: "p", en: "From the Selecto tier up, you can turn on automatic weekly bread delivery and choose whether to repeat your last box, get a curated pick, or build it yourself each week.", es: "A partir del nivel Selecto puedes activar la entrega semanal automática de pan, y elegir si prefieres repetir tu última caja, una selección curada, o armarla tú mismo cada semana." },
-      { type: "h3", en: "Is it worth it?", es: "¿Vale la pena?" },
-      { type: "p", en: "If you already order often, yes — the perks are built for people who've made Karyana part of their week. See the full plans on memberships.", es: "Si ya ordenas seguido, sí — los beneficios están pensados para quien ya hizo de Karyana parte de su semana. Revisa los planes completos en membresías." },
+      { type: "p", en: "If pan dulce always disappears faster than expected at your house, the Karyana Club is built for exactly that: so the taste of home shows up every week without you having to remember to order, and so the bakery knows your house the way it knows family.", es: "Si en tu casa el pan dulce desaparece siempre más rápido de lo que crees, el Karyana Club está pensado para eso: para que el sabor de casa llegue cada semana sin que tengas que acordarte de pedirlo, y para que la panadería conozca a tu casa como se conoce a la familia." },
+      { type: "h3", en: "What the Karyana Club is", es: "Qué es el Karyana Club" },
+      { type: "p", en: "The club is not a discount card, and it is not something you pay for. There is no fee: nothing to charge and nothing to cancel. Your level is earned by buying bread, and kept by buying bread. It is how the bakery takes care of its regulars — your usual box, your week, your celebrations. That is the difference between ordering bread and belonging to a bakery.", es: "El club no es una tarjeta de descuentos, y no es algo que se paga. No hay cuota: nada que cobrar y nada que cancelar. Tu nivel se gana comprando pan y se conserva comprando pan. Es la forma en que la panadería cuida a sus clientes de siempre: tu caja usual, tu semana, tus celebraciones. Esa es la diferencia entre pedir pan y pertenecer a una panadería." },
+      { type: "h3", en: "How you move up", es: "Cómo se sube de nivel" },
+      { type: "p", en: "Every order earns you KLC — Karyana Club credits. You get 1 KLC per order, 1 KLC for every $50 you spend on products, 2 KLC for each year with us (up to 4), 2 KLC when someone you invite makes their first purchase, and 1 KLC the first time you try a new family of products: conchas, traditional bread, cakes or desserts. Inviting and discovering add up to 6 KLC a year at most, because the club mostly rewards the people who keep coming back.", es: "Cada compra te da KLC, los créditos del Karyana Club. Ganas 1 KLC por cada pedido, 1 KLC por cada $50 en productos, 2 KLC por cada año con nosotros (hasta 4), 2 KLC cuando la persona que invitas hace su primera compra, y 1 KLC la primera vez que pruebas una familia nueva: conchas, pan tradicional, pasteles o postres. Invitar y descubrir suman como máximo 6 KLC al año, porque el club premia sobre todo a quien regresa a comprar." },
+      { type: "p", en: "KLC are not money and cannot be exchanged for products — they only move you up. Karyana points are a separate thing and work as always: 100 points = $1.", es: "Los KLC no son dinero ni se canjean por productos: solo sirven para subir de nivel. Los puntos de Karyana son otra cosa y siguen igual: 100 puntos = $1." },
+      { type: "h3", en: "The five levels", es: "Los cinco niveles" },
+      { type: "p", en: "Básico — when you create your free account. Your first delivery is free, and delivery is free on orders of $40 or more. You earn 1 point per dollar.", es: "Básico — al crear tu cuenta gratis. Tu primer delivery es gratis, y el delivery es gratis en pedidos de $40 o más. Ganas 1 punto por cada dólar." },
+      { type: "p", en: "Artesano — 4 KLC. Free delivery from $32, 2 points per dollar, access to out-of-stock and out-of-season products (like pan de muerto out of season), 500 points on your birthday, automatic monthly promos and partner discounts.", es: "Artesano — 4 KLC. Delivery gratis desde $32, 2 puntos por cada dólar, acceso a productos agotados y fuera de temporada (como el pan de muerto fuera de temporada), 500 puntos en tu cumpleaños, promos mensuales automáticas y descuentos en partners." },
+      { type: "p", en: "Selecto — 10 KLC. Everything in Artesano, plus free delivery from $25, 4 points per dollar, the weekly Autoorder, free advance samples, and priority delivery before 6 pm.", es: "Selecto — 10 KLC. Todo lo de Artesano, más delivery gratis desde $25, 4 puntos por cada dólar, la Autoorden semanal, muestras gratis anticipadas y entrega prioritaria antes de las 6 pm." },
+      { type: "p", en: "Legendario — 18 KLC, with at least 4 purchases of your own on different days. Everything in Selecto, 5 points per dollar, and Karyana makes your birthday cake herself.", es: "Legendario — 18 KLC, con al menos 4 compras tuyas en días distintos. Todo lo de Selecto, 5 puntos por cada dólar, y Karyana hace tu pastel de cumpleaños ella misma." },
+      { type: "p", en: "Embajador — by invitation; it is not earned with KLC, and you can apply from the memberships page. 10 points per dollar, free advance samples, out-of-stock and out-of-season access, and Karyana makes your birthday cake. It is pickup only, and ambassadors are paid for the deliveries they make.", es: "Embajador — por invitación; no se gana con KLC, y puedes postularte desde la página de membresías. 10 puntos por cada dólar, muestras gratis anticipadas, acceso a productos agotados y fuera de temporada, y Karyana hace tu pastel de cumpleaños. Es solo para recolección, y a los embajadores se les paga por las entregas que hacen." },
+      { type: "h3", en: "The weekly Autoorder", es: "La Autoorden semanal" },
+      { type: "p", en: "From Selecto up, your bread can arrive every week on its own. You choose how: repeat your last order, get Karyana's curated surprise box (+$5/week), or decide each week — we let you know beforehand, and if you don't answer, that week is skipped. And if you're away one week, you can skip it.", es: "Desde Selecto, tu pan puede llegar solo cada semana. Tú eliges cómo: repetir tu última orden, recibir la caja sorpresa de Karyana (+$5 a la semana), o decidir cada semana: te avisamos antes, y si no respondes, esa semana se omite. Y si una semana no estás, la puedes saltar." },
+      { type: "h3", en: "How you keep your level", es: "Cómo se conserva el nivel" },
+      { type: "p", en: "Your level stays as long as you keep buying. If you go a long time without ordering, we let you know first — never after — and you never drop more than one level at a time.", es: "Tu nivel se conserva mientras sigas comprando. Si pasas mucho tiempo sin pedir, te avisamos antes, nunca después, y nunca bajas más de un nivel a la vez." },
+      { type: "h3", en: "Why it matters for the Karyana Bakery experience", es: "Por qué importa para la experiencia Karyana Bakery" },
+      { type: "p", en: "For those of us living far from Mexico, pan dulce is home: Sunday bread, the 6 pm merienda, the smell of cinnamon in the kitchen. The club exists so that taste of home arrives every week without you having to think about it — and so the bakery knows what your house likes: the usual box, your kids' favourite concha, your birthday cake. Members get access to what isn't open to the public. That is why the club is not a discount: it is having a bakery that is yours.", es: "Para quienes vivimos lejos de México, el pan dulce es la casa: el pan del domingo, la merienda de las 6, el olor a canela en la cocina. El club existe para que ese sabor de casa llegue cada semana sin que tengas que pensarlo, y para que la panadería sepa lo que le gusta a tu casa: la caja de siempre, la concha favorita de tus hijos, tu pastel de cumpleaños. Los miembros tienen acceso a lo que no está abierto al público. Por eso el club no es un descuento: es tener una panadería que es tuya." },
+      { type: "h3", en: "How do I join?", es: "¿Cómo me uno?" },
+      { type: "p", en: "Create your free account on the site and you are already in, at Básico. From there, every order moves you closer to the next level — there is nothing to pay and nothing to sign up for. You can see your level and your KLC on the memberships page.", es: "Creas tu cuenta gratis en la página y ya estás dentro, en Básico. De ahí, cada pedido te acerca al siguiente nivel: no hay nada que pagar ni nada que contratar. Tu nivel y tus KLC los ves en la página de membresías." },
     ],
     ctaHref: "/memberships",
     ctaLabel: {
@@ -200,6 +224,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "cajas-pan-dulce-eventos-calgary",
     kind: "producto",
     categorySlug: "boxes",
+    imageProductSlug: "la-favorita",
     title: {
       en: "Pan Dulce Gift & Party Boxes for Calgary Events and Offices",
       es: "Cajas de pan dulce para eventos y oficina en Calgary",
@@ -235,6 +260,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "karyana-eventos-mercados-calgary",
     kind: "servicio",
     categorySlug: null,
+    imageProductSlug: "concha-cotton-candy",
     title: {
       en: "Karyana Bakery at Calgary Events and Markets",
       es: "Karyana Bakery en eventos y mercados de Calgary",
@@ -270,6 +296,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "pan-de-muerto-calgary",
     kind: "cultural",
     categorySlug: null,
+    imageProductSlug: "pan-de-muerto-traditional",
     title: {
       en: "Pan de Muerto in Calgary: Where to Find It for Your Ofrenda",
       es: "Pan de Muerto en Calgary: dónde encontrarlo para tu ofrenda",
@@ -305,6 +332,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "rosca-de-reyes-calgary",
     kind: "cultural",
     categorySlug: null,
+    imageProductSlug: "three-kings-bread",
     title: {
       en: "Rosca de Reyes in Calgary: Where to Order for January 6th",
       es: "Rosca de Reyes en Calgary: dónde pedirla para el 6 de enero",
@@ -340,13 +368,14 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "entrega-pan-mexicano-se-calgary",
     kind: "servicio",
     categorySlug: null,
+    imageProductSlug: "la-sabrosa",
     title: {
       en: "Mexican Bakery Delivery in SE Calgary: What to Know",
       es: "Entrega de pan mexicano en el sureste de Calgary: lo que debes saber",
     },
     scriptTag: {
-      en: "your first order to SE Calgary is on the house",
-      es: "tu primer pedido al SE de Calgary, va por la casa",
+      en: "your first delivery is on the house — anywhere in Calgary",
+      es: "tu primer envío va por la casa, en cualquier parte de Calgary",
     },
     metaDescription: {
       en: "Everything about Karyana Bakery's home delivery in SE Calgary — free first delivery, timing, and how to order.",
@@ -357,13 +386,13 @@ export const BLOG_POSTS: BlogPost[] = [
       es: ["entrega pan mexicano se calgary", "domicilio panadería mexicana calgary", "envío de pan a domicilio calgary", "panadería mexicana cerca de mí", "entrega gratis primer pedido calgary"],
     },
     body: [
-      { type: "p", en: "If you live in SE Calgary, your first order with Karyana Bakery includes free home delivery — no code, no fine print, just order and receive it at your door.", es: "Si vives en el sureste (SE) de Calgary, tu primer pedido con Karyana Bakery incluye entrega gratis a domicilio — sin necesidad de código ni letras chiquitas, solo pedir y recibir en la puerta." },
+      { type: "p", en: "We deliver to SE Calgary, and your first delivery with Karyana Bakery is free — for any signed-in customer, in SE Calgary or any other part of the city. No code, no fine print: sign in, order, and receive it at your door.", es: "Entregamos en el sureste (SE) de Calgary, y tu primer envío con Karyana Bakery es gratis — para cualquier cliente con cuenta, en el SE o en cualquier otra zona de la ciudad. Sin código ni letras chiquitas: entras con tu cuenta, pides y lo recibes en la puerta." },
       { type: "h3", en: "How does delivery work?", es: "¿Cómo funciona la entrega?" },
       { type: "p", en: "Pick your items in the shop, choose delivery at checkout, and we confirm the closest available time slot for your area.", es: "Eliges tus productos en la tienda, seleccionas entrega en el checkout, y confirmamos el horario disponible más cercano a tu zona." },
       { type: "h3", en: "What if I'm not in SE Calgary?", es: "¿Y si no vivo en el SE?" },
       { type: "p", en: "We also offer pickup and delivery in other parts of Calgary; cost and availability show directly at checkout based on your address.", es: "También hacemos pickup y entrega en otras zonas de Calgary; el costo y disponibilidad se muestran directamente en el checkout según tu dirección." },
       { type: "h3", en: "For recurring orders", es: "Para pedidos recurrentes" },
-      { type: "p", en: "If you order often, a membership with automatic weekly delivery can save you the step of ordering every time.", es: "Si ordenas seguido, la membresía con entrega semanal automática puede ahorrarte el paso de pedir cada vez." },
+      { type: "p", en: "If you order often, the Karyana Club's weekly Autoorder (from the Selecto level) can save you the step of ordering every time.", es: "Si ordenas seguido, la Autoorden semanal del Karyana Club (desde el nivel Selecto) puede ahorrarte el paso de pedir cada vez." },
     ],
     ctaHref: "/shop",
     ctaLabel: {
@@ -375,6 +404,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "guia-pan-dulce-nombres-calgary",
     kind: "curioso",
     categorySlug: "traditional-mexican-bread",
+    imageProductSlug: "turtle-concha",
     title: {
       en: "Mexican Pan Dulce 101: A Field Guide to the Shapes and Names",
       es: "Pan dulce 101: guía de campo para reconocer cada pieza (y su nombre)",
@@ -415,6 +445,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "mitos-panaderia-mexicana",
     kind: "curioso",
     categorySlug: "conchas",
+    imageProductSlug: "fudge-concha",
     title: {
       en: "5 Myths About Mexican Bakeries We're Happy to Debunk",
       es: "5 mitos sobre la panadería mexicana que hay que dejar de creer",
@@ -454,6 +485,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "tradiciones-pan-dulce-cafe",
     kind: "curioso",
     categorySlug: "conchas",
+    imageProductSlug: "mazapan-concha",
     title: {
       en: "Why Mexicans Dunk Their Pan Dulce (And Other Sweet Bread Habits)",
       es: "Por qué remojamos el pan dulce en el café (y otras costumbres que nadie explica)",
@@ -491,6 +523,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "cafe-de-olla-vs-chocolate-caliente",
     kind: "curioso",
     categorySlug: "churros",
+    imageProductSlug: "churro-concha",
     title: {
       en: "Café de Olla vs. Hot Chocolate: What Actually Pairs With Your Pan Dulce",
       es: "Café de olla vs. chocolate caliente: qué va mejor con cada pan",
@@ -527,6 +560,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "sobrevivir-invierno-calgary-pan-dulce",
     kind: "curioso",
     categorySlug: null,
+    imageProductSlug: "pumpkin-concha",
     title: {
       en: "Surviving a Calgary Winter With a Pan Dulce Craving",
       es: "Cómo sobrevivir el invierno de Calgary con antojo de pan dulce",

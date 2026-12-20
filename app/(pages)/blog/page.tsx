@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { cookies } from "next/headers";
 import { BLOG_POSTS, BLOG_KIND_LABEL } from "@/lib/blog/posts";
-import { getBlogImagePools, resolveBlogImage } from "@/lib/blog/images";
+import { getBlogImageMap, resolveBlogImage } from "@/lib/blog/images";
 
 export const metadata = {
   title: "Blog",
@@ -13,7 +13,7 @@ export const metadata = {
 export default async function BlogPage() {
   const cookieStore = await cookies();
   const locale = cookieStore.get("karyana-lang")?.value === "es" ? "es" : "en";
-  const imagePools = await getBlogImagePools();
+  const imageMap = await getBlogImageMap();
 
   return (
     <>
@@ -33,15 +33,15 @@ export default async function BlogPage() {
 
       <section className="container-bakery pb-20 md:pb-28">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {BLOG_POSTS.map((post, index) => (
+          {BLOG_POSTS.map((post) => (
             <Link
               key={post.slug}
               href={`/blog/${post.slug}`}
               className="group flex flex-col overflow-hidden rounded-3xl border border-canela/15 bg-cream transition-all hover:border-canela/40 hover:shadow-lg"
             >
-              <div className="relative aspect-[4/3] overflow-hidden bg-canela-light">
+              <div className="relative aspect-square overflow-hidden bg-canela-light">
                 <Image
-                  src={resolveBlogImage(post.categorySlug, imagePools, index)}
+                  src={resolveBlogImage(post, imageMap).src}
                   alt={post.title[locale]}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

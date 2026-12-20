@@ -1,60 +1,63 @@
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { allProductsQuery } from "@/sanity/lib/queries";
-import { ogImageUrl } from "@/sanity/lib/image";
+import { urlFor, ogImageUrl } from "@/sanity/lib/image";
 import type { Product } from "@/types";
+import type { BlogPost } from "@/lib/blog/posts";
 
 const FALLBACK_IMAGE = "/og-default.jpg";
 
-export type BlogImagePools = {
-  /** category slug -> a real product photo from that category */
-  byCategory: Record<string, string>;
-  /** every product photo, in display order, for posts with no matching category */
-  fallbackPool: string[];
+/** Width for on-page blog photos. Height follows the photo — never cropped. */
+const ON_PAGE_WIDTH = 1200;
+
+export type BlogImage = {
+  /** Whole photo for on-page display (list card, post hero). */
+  src: string;
+  /** 1200x630 crop — ONLY for og:image / twitter:image metadata. */
+  og: string;
+  /** First category the photo's product is filed under, for featured products. */
+  productCategorySlug: string | null;
 };
 
+/** product slug -> its photos */
+export type BlogImageMap = Record<string, BlogImage>;
+
 /**
- * Real product photos to use as blog headers — pulled straight from the
- * product catalog (every product has a required image) rather than a
- * category cover photo, since several categories don't have one set.
+ * Real product photos, keyed by product slug. Each post names the one
+ * product whose photo it uses (BlogPost.imageProductSlug) — headers used to
+ * be derived from categorySlug + post index, which put a cake on the
+ * churros post and a pan de muerto on the memberships post.
  */
-export async function getBlogImagePools(): Promise<BlogImagePools> {
+export async function getBlogImageMap(): Promise<BlogImageMap> {
   const products = await sanityFetch<Product[]>({
     query: allProductsQuery,
     tags: ["product"],
   }).catch(() => [] as Product[]);
 
-  const byCategory: Record<string, string> = {};
-  const fallbackPool: string[] = [];
-
+  const map: BlogImageMap = {};
   for (const p of products ?? []) {
-    const url = ogImageUrl(p.image);
-    if (!url) continue;
-    fallbackPool.push(url);
-    for (const cat of p.categories ?? []) {
-      if (cat?.slug && !byCategory[cat.slug]) {
-        byCategory[cat.slug] = url;
-      }
+    if (!p.slug || !p.image) continue;
+    let src: string | null = null;
+    try {
+      src = urlFor(p.image).width(ON_PAGE_WIDTH).url();
+    } catch {
+      src = null;
     }
+    if (!src) continue;
+    map[p.slug] = {
+      src,
+      og: ogImageUrl(p.image) ?? src,
+      productCategorySlug: p.categories?.find((c) => c?.slug)?.slug ?? null,
+    };
   }
-
-  return { byCategory, fallbackPool };
+  return map;
 }
 
-/**
- * Resolves the header photo for a post. Posts with no matching category
- * (or a category with no products yet) rotate through the general product
- * pool by index, so they don't all repeat the same fallback image.
- */
-export function resolveBlogImage(
-  categorySlug: string | null,
-  pools: BlogImagePools,
-  fallbackIndex = 0
-): string {
-  if (categorySlug && pools.byCategory[categorySlug]) {
-    return pools.byCategory[categorySlug];
-  }
-  if (pools.fallbackPool.length > 0) {
-    return pools.fallbackPool[fallbackIndex % pools.fallbackPool.length];
-  }
-  return FALLBACK_IMAGE;
+export function resolveBlogImage(post: BlogPost, map: BlogImageMap): BlogImage {
+  return (
+    map[post.imageProductSlug] ?? {
+      src: FALLBACK_IMAGE,
+      og: FALLBACK_IMAGE,
+      productCategorySlug: null,
+    }
+  );
 }

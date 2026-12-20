@@ -32,7 +32,7 @@ Nieve cayendo, una tira de luces arriba de todo y el saludo "Feliz Navidad desde
 
 ## 3. Primera entrega gratis
 
-La **primera entrega** de cualquier cliente con cuenta es gratis **sin importar la zona** (antes solo en el sureste de Calgary), y se aplica sola en el checkout ("FREE · 1ST DELIVERY"). Las siguientes pagan $7. Quien compra sin cuenta (invitado) siempre paga, porque no hay cuenta para saber que es su primera vez.
+La **primera entrega** de cualquier cliente con cuenta es gratis **sin importar la zona** (antes solo en el sureste de Calgary), y se aplica sola en el checkout ("FREE · 1ST DELIVERY"). Después, un cliente Básico tiene envío gratis en pedidos de **$40 o más** (después de cupones y puntos); por debajo de eso paga $7. Si el pedido llega a $40, el checkout dice "FREE · MEMBER" aunque sea la primera entrega. Quien compra sin cuenta (invitado) siempre paga, porque no hay cuenta para saber que es su primera vez.
 
 ## 4. Error "Expected string, received null" al crear cuenta
 

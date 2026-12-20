@@ -4,7 +4,11 @@
  * Free delivery tiers:
  * - Artesano: automatic free delivery at $32+ order
  * - Selecto / Legendario: automatic free delivery at $25+
- * - Básico / Embajador: pay per delivery (Básico gets 1st free in SE Calgary)
+ * - Básico: automatic free delivery at $40+. Under that it pays per delivery,
+ *   except the first one, which is free anywhere
+ * - Embajador: no automatic free delivery
+ *
+ * The minimum is compared with the subtotal AFTER coupons and points.
  */
 
 export type MembershipTier =
@@ -78,9 +82,9 @@ export const TIERS: Record<MembershipTier, TierBenefits> = {
     offSeasonAccess: false,
     preferralSeasonalAccess: false,
 
-    freeDelivery: false,
-    freeDeliveryAutomatic: false,
-    freeDeliveryMinOrderCents: null,
+    freeDelivery: true,
+    freeDeliveryAutomatic: true,
+    freeDeliveryMinOrderCents: 4000,
     pickupOnly: false,
 
     birthdayPoints: 0,

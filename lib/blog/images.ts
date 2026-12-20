@@ -53,6 +53,13 @@ export async function getBlogImageMap(): Promise<BlogImageMap> {
 }
 
 export function resolveBlogImage(post: BlogPost, map: BlogImageMap): BlogImage {
+  if (post.staticImage) {
+    // Keep the product's category so "Shop these products" still works.
+    return {
+      ...post.staticImage,
+      productCategorySlug: map[post.imageProductSlug]?.productCategorySlug ?? null,
+    };
+  }
   return (
     map[post.imageProductSlug] ?? {
       src: FALLBACK_IMAGE,

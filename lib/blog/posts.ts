@@ -19,6 +19,12 @@ export type BlogPost = {
   categorySlug: string | null;
   /** Sanity product slug whose photo is this post's header. One per post, never shared. */
   imageProductSlug: string;
+  /**
+   * Optional header image from /public that replaces the product photo,
+   * for posts that are not about one product (e.g. the Club Karyana logo).
+   * `src` is the square on-page image; `og` is the 1200x630 share image.
+   */
+  staticImage?: { src: string; og: string };
   title: { en: string; es: string };
   scriptTag: { en: string; es: string };
   metaDescription: { en: string; es: string };
@@ -176,6 +182,10 @@ export const BLOG_POSTS: BlogPost[] = [
     kind: "servicio",
     categorySlug: null,
     imageProductSlug: "la-de-siempre",
+    staticImage: {
+      src: "/blog/club-karyana.png",
+      og: "/blog/club-karyana-og.png",
+    },
     title: {
       en: "Bakery Membership in Calgary: How the Karyana Club Works",
       es: "Membresía de panadería en Calgary: cómo funciona el club Karyana",

@@ -9,6 +9,7 @@ import {
 } from "@/sanity/lib/image";
 import { getRequestOrigin } from "@/lib/seo/origin";
 import { cleanMetaText } from "@/lib/seo/meta";
+import { categorySeo } from "@/lib/seo/category-seo";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -71,8 +72,13 @@ export async function generateMetadata({
 
   if (!category) return { title: "Category not found" };
 
-  const name = cleanMetaText(pickI18n(category, "name", locale), 100) ?? "Karyana Bakery";
-  const description = cleanMetaText(pickI18n(category, "description", locale));
+  const seo = categorySeo(slug, locale);
+  const name =
+    seo?.title ??
+    cleanMetaText(pickI18n(category, "name", locale), 100) ??
+    "Karyana Bakery";
+  const description =
+    seo?.description ?? cleanMetaText(pickI18n(category, "description", locale));
   // Fall back to the first product's photo, then the site's default share
   // image, so a category with no cover photo set still gets a real
   // og:image instead of silently dropping the whole openGraph block.
@@ -84,7 +90,8 @@ export async function generateMetadata({
     `${origin}/og-default.jpg`;
 
   return {
-    title: name,
+    // SEO titles already name the bakery, so they skip the layout template.
+    title: seo ? { absolute: seo.title } : name,
     description,
     alternates: { canonical: pageUrl },
     openGraph: {
@@ -185,6 +192,7 @@ export default async function CategoryPage({
     builtInChildren.length > 0 ? unfiled(category.products ?? []) : (category.products ?? []);
 
   const name        = pickI18n(category, "name", locale);
+  const heading     = categorySeo(slug, locale)?.heading ?? name;
   const tagline     = pickI18n(category, "tagline", locale);
   const description = pickI18n(category, "description", locale);
 
@@ -216,7 +224,7 @@ export default async function CategoryPage({
             <span className="eyebrow mb-3">{tagline}</span>
           )}
           <h1 className="font-display text-[length:var(--text-display-lg)] leading-[var(--text-display-lg--line-height)] tracking-[var(--text-display-lg--letter-spacing)] text-ink">
-            {name}
+            {heading}
           </h1>
           {description && (
             <p className="mx-auto mt-5 max-w-xl text-ink/70">

@@ -18,6 +18,7 @@ import {
   type ProductOption,
 } from "@/lib/products/options";
 import { formatPrice, cn } from "@/lib/utils";
+import { familyForProduct } from "@/lib/products/cake-families";
 import { tierMeets, type MembershipTier } from "@/lib/membership/tiers";
 import { MembershipUpsellModal } from "@/components/membership/MembershipUpsellModal";
 import { toast } from "sonner";
@@ -245,6 +246,16 @@ export function ProductDetail({ product }: { product: Product }) {
             <p className="mt-3 text-base text-ink-soft md:text-lg">
               {description}
             </p>
+          )}
+          {familyForProduct(product)?.slug === "tres-leches" && (
+            <Link
+              href="/category/tres-leches"
+              className="mt-3 inline-block text-sm text-canela-dark underline underline-offset-4"
+            >
+              {locale === "es"
+                ? "Ver todos los pasteles de tres leches en Calgary"
+                : "See all our tres leches cakes in Calgary"}
+            </Link>
           )}
 
           <div className="mt-6 flex items-baseline gap-3">

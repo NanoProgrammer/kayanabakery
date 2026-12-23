@@ -13,7 +13,7 @@ import { roadmap, fastestCakeHours, PILLARS, BONUS_CAP_NOTE, type Bilingual } fr
 function routeCredits(route: Bilingual): number {
   const buys = Number(route.es.match(/^(\d+) compras/)?.[1] ?? 0);
   const refs = Number(route.es.match(/(\d+) persona/)?.[1] ?? 0);
-  const fams = Number(route.es.match(/probar (\d+) familias/)?.[1] ?? 0);
+  const fams = Number(route.es.match(/probar (\d+) tipos/)?.[1] ?? 0);
   return buys * 1 + refs * 2 + fams * 1;
 }
 import { TIER_THRESHOLDS, LEGENDARIO_MIN_PERSONAL_PURCHASES } from "../lib/loyalty/klc";
@@ -94,17 +94,31 @@ check(
 
 console.log("\n  las rutas cuadran con los números reales");
 // 4 KLC a 1 por compra = 4 compras.
+// Lo que falta DESDE el nivel anterior, no el total acumulado.
 check("Artesano: comprando", stops[1].routes[0].es, "4 compras");
+check("Selecto pide 6 más, no 10 de nuevo", stops[2].creditsFromPrevious, 6);
+check("Legendario pide 8 más", stops[3].creditsFromPrevious, 8);
+check("Básico no pide nada", stops[0].creditsFromPrevious, 0);
 // Un referido que compra vale 2, así que quedan 2 compras.
 check("Artesano: con una invitación", stops[1].routes[1].es, "2 compras + 1 persona que invitas y compra");
+// "familias" se lee como familias de personas, que es justo lo que
+// significa en los referidos. Dos cosas distintas no pueden llamarse igual.
+check("no se usa 'familias' para los productos", stops.some((s) => s.routes.some((r) => r.es.includes("familias"))), false);
 // Dos familias nuevas valen 1 cada una.
-check("Artesano: descubriendo", stops[1].routes[2].es, "2 compras + probar 2 familias nuevas");
-check("Selecto: comprando", stops[2].routes[0].es, "10 compras");
-check("Legendario: comprando", stops[3].routes[0].es, "18 compras");
+check("Artesano: descubriendo", stops[1].routes[2].es, "2 compras + probar 2 tipos nuevos");
+check("Selecto: comprando", stops[2].routes[0].es, "6 compras");
+check("Legendario: comprando", stops[3].routes[0].es, "8 compras");
+// Cada camino es una ALTERNATIVA: los tres tienen que llevar al mismo
+// sitio, o no serían caminos sino pasos de una receta.
 check(
-  "todas las rutas de un nivel suman lo mismo",
-  routeCredits(stops[2].routes[0]) === 10 && routeCredits(stops[2].routes[1]) === 10,
-  true
+  "los tres caminos de Selecto suman lo mismo",
+  stops[2].routes.map(routeCredits),
+  [6, 6, 6]
+);
+check(
+  "y los de Legendario también",
+  stops[3].routes.map(routeCredits),
+  [8, 8, 8]
 );
 
 console.log("\n  el tope, dicho donde muerde");

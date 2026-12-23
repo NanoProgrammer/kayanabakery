@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Crown, Sparkles, Lock, Check } from "lucide-react";
+import { Crown, Lock, Check } from "lucide-react";
 import { useLocale } from "@/lib/i18n/locale-provider";
 import { cn } from "@/lib/utils";
 import { roadmap, PILLARS, BONUS_CAP_NOTE } from "@/lib/loyalty/roadmap";
@@ -148,12 +148,15 @@ export function ClubRoadmap({ currentTier }: { currentTier?: EarnedTier | null }
                       >
                         {stop.name}
                       </h3>
+                      {/* Lo que falta desde el nivel anterior. El total
+                          acumulado hacía pensar que lo ya ganado no
+                          contaba. */}
                       <p className="text-xs uppercase tracking-widest text-ink-soft">
                         {stop.credits === 0
                           ? es
                             ? "Al registrarte"
                             : "When you sign up"
-                          : `${stop.credits} KLC`}
+                          : `+${stop.creditsFromPrevious} KLC`}
                       </p>
                     </div>
                   </div>
@@ -165,46 +168,66 @@ export function ClubRoadmap({ currentTier }: { currentTier?: EarnedTier | null }
                   )}
 
                   {/* Cómo se llega, no qué se recibe. Los beneficios
-                      están en la tabla de niveles, justo debajo. */}
+                      están en la tabla de niveles, justo debajo.
+
+                      Y son CAMINOS, no requisitos. La primera versión
+                      era una lista con viñetas, que es exactamente como
+                      se escribe una lista de cosas que hay que cumplir
+                      todas — se leía como "necesitas las tres". Ahora
+                      cada una es su propia tarjeta con un "o" en medio,
+                      que es como se escribe una alternativa. */}
                   <p className="mt-4 pl-[52px] text-[11px] font-bold uppercase tracking-widest text-canela-dark md:pl-0">
                     {stop.credits === 0
                       ? es
                         ? "Cómo entras"
                         : "How you get in"
                       : es
-                        ? "Cómo llegas"
-                        : "How you get there"}
+                        ? "Elige un camino"
+                        : "Pick a route"}
                   </p>
 
-                  <ul className="mt-2 space-y-2 pl-[52px] text-sm text-ink md:pl-0">
+                  <div className="mt-2 pl-[52px] md:pl-0">
                     {stop.routes.map((u, j) => (
-                      <li
-                        key={u.en}
-                        className={cn(
-                          "flex gap-2 transition-all duration-500 ease-out",
-                          shown ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"
+                      <div key={u.en}>
+                        {j > 0 && (
+                          <p
+                            className={cn(
+                              "py-1.5 text-center text-[10px] font-bold uppercase tracking-[0.2em] transition-opacity duration-500",
+                              locked ? "text-canela/60" : "text-gold",
+                              shown ? "opacity-100" : "opacity-0"
+                            )}
+                            style={{
+                              transitionDelay: shown ? `${450 + i * 220 + j * 70}ms` : "0ms",
+                            }}
+                          >
+                            {es ? "o" : "or"}
+                          </p>
                         )}
-                        style={{
-                          transitionDelay: shown ? `${450 + i * 220 + j * 70}ms` : "0ms",
-                        }}
-                      >
-                        <Sparkles
+                        <div
                           className={cn(
-                            "mt-0.5 h-3.5 w-3.5 shrink-0",
-                            locked ? "text-canela/50" : "text-gold"
+                            "rounded-2xl border px-3 py-2.5 text-sm transition-all duration-500 ease-out",
+                            locked
+                              ? "border-canela/20 bg-transparent text-ink-soft"
+                              : "border-gold/35 bg-white/50 text-ink",
+                            shown ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"
                           )}
-                        />
-                        <span className={cn(locked && "text-ink-soft")}>
+                          style={{
+                            transitionDelay: shown ? `${450 + i * 220 + j * 70}ms` : "0ms",
+                          }}
+                        >
                           {es ? u.es : u.en}
-                        </span>
-                      </li>
+                        </div>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
 
-                  {/* O cualquier mezcla: son ejemplos, no requisitos. */}
+                  {/* Dicho con todas sus letras, porque es la duda que
+                      deja cualquier lista: ¿son todas, o una? */}
                   {stop.routes.length > 1 && (
                     <p className="mt-2 pl-[52px] text-xs text-ink-soft md:pl-0">
-                      {es ? "…o cualquier mezcla que sume." : "…or any mix that adds up."}
+                      {es
+                        ? "Con cualquiera de estos llegas — o cualquier mezcla que sume."
+                        : "Any one of these gets you there — or any mix that adds up."}
                     </p>
                   )}
 

@@ -21,7 +21,31 @@ export const maxDuration = 60;
  * the next morning made no difference — the membership was simply over, and
  * nobody was told. Failures now open a grace window that is retried daily.
  */
+/**
+ * YA NO COBRA. El Karyana Club dejó de ser una membresía de pago: los
+ * niveles se ganan comprando. Seguir pasando tarjetas por una cuota
+ * que la página dice que no existe es cobrarle a la gente por nada, y
+ * es lo primero que reportó Rubén.
+ *
+ * Esta ruta se queda —apagada— en vez de borrarse, porque el cron de
+ * Vercel la sigue llamando todos los días y una ruta que no existe
+ * devuelve 404 en el panel todas las mañanas. Contesta que no hay nada
+ * que hacer y no toca ninguna tarjeta.
+ *
+ * Lo que pagaron no se pierde: effectiveClubTier respeta ese nivel
+ * aunque la suscripción venza, justo porque ya no se la renovamos.
+ */
+const CHARGING_DISABLED = true;
+
 export async function GET(req: Request) {
+  if (CHARGING_DISABLED) {
+    return NextResponse.json({
+      ok: true,
+      charged: 0,
+      note: "Las membresías ya no se cobran: los niveles del Club se ganan comprando.",
+    });
+  }
+
   const auth = req.headers.get("authorization");
   if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

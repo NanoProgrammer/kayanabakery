@@ -37,8 +37,14 @@ export type RoadmapStop = {
   tier: EarnedTier;
   /** As Karyana writes it: Básico, Artesano... */
   name: string;
-  /** KLC needed to stand here. Zero for the first one. */
+  /** KLC en total para estar aquí. */
   credits: number;
+  /**
+   * Los que faltan DESDE el nivel anterior — lo que el cliente de
+   * verdad quiere saber. "10 KLC" en Selecto hacía pensar que los 4 de
+   * Artesano no contaban.
+   */
+  creditsFromPrevious: number;
   /** Extra condition, if any. */
   requirement: Bilingual | null;
   /** The fastest a cake can be ready at this tier, in hours. */
@@ -103,8 +109,8 @@ function routesTo(credits: number): Bilingual[] {
   const afterFamilies = credits - families * KLC_PER_NEW_FAMILY;
   if (families >= 2 && afterFamilies > 0) {
     out.push({
-      es: `${Math.ceil(afterFamilies / KLC_PER_PURCHASE)} compras + probar ${families} familias nuevas`,
-      en: `${Math.ceil(afterFamilies / KLC_PER_PURCHASE)} purchases + trying ${families} new families`,
+      es: `${Math.ceil(afterFamilies / KLC_PER_PURCHASE)} compras + probar ${families} tipos nuevos`,
+      en: `${Math.ceil(afterFamilies / KLC_PER_PURCHASE)} purchases + trying ${families} new kinds`,
     });
   }
 
@@ -129,7 +135,7 @@ function cautionFor(credits: number): Bilingual | null {
 }
 
 export function roadmap(): RoadmapStop[] {
-  return TIER_ORDER.map((tier) => ({
+  return TIER_ORDER.map((tier, i) => ({
     tier,
     name: TIERS[tier].name,
     credits: creditsFor(tier),
@@ -141,7 +147,11 @@ export function roadmap(): RoadmapStop[] {
           }
         : null,
     fastestCakeHours: fastestCakeHours(tier),
-    routes: routesTo(creditsFor(tier)),
+    // Lo que falta DESDE el nivel anterior, no el total acumulado.
+    // "10 compras" para Selecto hacía pensar que las 4 de Artesano no
+    // contaban, cuando lo que faltan son 6.
+    creditsFromPrevious: creditsFor(tier) - (i === 0 ? 0 : creditsFor(TIER_ORDER[i - 1])),
+    routes: routesTo(creditsFor(tier) - (i === 0 ? 0 : creditsFor(TIER_ORDER[i - 1]))),
     caution: cautionFor(creditsFor(tier)),
   }));
 }
@@ -192,8 +202,8 @@ export const PILLARS: { es: string; en: string; value: string; detail: Bilingual
     en: "Explore",
     value: `+${KLC_PER_NEW_FAMILY} KLC`,
     detail: {
-      es: "La primera vez que pruebas una familia nueva: conchas, pan tradicional, pasteles, postres.",
-      en: "The first time you try a new family: conchas, traditional bread, cakes, desserts.",
+      es: "La primera vez que pruebas un tipo nuevo: conchas, pan tradicional, pasteles, postres.",
+      en: "The first time you try a new kind: conchas, traditional bread, cakes, desserts.",
     },
   },
 ];

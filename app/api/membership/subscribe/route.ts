@@ -13,7 +13,29 @@ import { syncCustomerToSanity } from "@/lib/sanity/sync-customers";
 import { sendMembershipWelcomeEmail } from "@/lib/email/membership";
 import type { BenefitMode } from "@/lib/membership/benefit";
 
+/**
+ * YA NO SE VENDEN MEMBRESÍAS.
+ *
+ * Los niveles del Karyana Club se ganan comprando. Mientras esta ruta
+ * siguiera viva, un botón olvidado en cualquier página podía cobrarle
+ * a alguien una cuota que el resto del sitio jura que no existe.
+ *
+ * Se deja cerrada en vez de borrada para que un enlace viejo reciba
+ * una explicación y no un 404.
+ */
+const SUBSCRIPTIONS_CLOSED = true;
+
 export async function POST(req: Request) {
+  if (SUBSCRIPTIONS_CLOSED) {
+    return NextResponse.json(
+      {
+        error:
+          "El Karyana Club ya no tiene cuota. Tu nivel sube comprando — no hay nada que pagar.",
+      },
+      { status: 410 }
+    );
+  }
+
   try {
     const session = await auth();
     const userId = (session?.user as any)?.id;

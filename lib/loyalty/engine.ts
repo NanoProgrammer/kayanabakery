@@ -419,6 +419,14 @@ export async function effectiveClubTier(
   const earned = await earnedStandingFor(userId);
   if (!earned) return paidTier;
 
+  // Ojo con de dónde viene `paidTier`: quien llama tiene que pasar el
+  // nivel que la persona COMPRÓ, no el que `effectiveTier()` devuelve
+  // después de mirar si la suscripción sigue viva. Eso último daba
+  // Básico para una membresía vencida mientras la fila seguía diciendo
+  // Selecto, y entonces media página decía una cosa y media otra —
+  // "soy básico y selecto a la vez". Ya no cobramos la renovación, así
+  // que vencida o no, lo que pagó se le respeta.
+
   // EMBAJADOR no se gana con KLC y está por encima de todo: no se toca.
   if (paidTier === "EMBAJADOR") return paidTier;
 

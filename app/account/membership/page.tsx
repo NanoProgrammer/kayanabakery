@@ -2,124 +2,85 @@ import Link from "next/link";
 import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { TIERS } from "@/lib/membership/tiers";
-import { membershipAccessReason, membershipGrantsBenefits } from "@/lib/membership/access";
-import { MembershipManager } from "@/components/account/MembershipManager";
-import { UpdateCard } from "@/components/account/UpdateCard";
 import { BenefitMode } from "@/components/account/BenefitMode";
 import { WeeklyBoxPreferences } from "@/components/account/WeeklyBoxPreferences";
+import { ClubStanding } from "@/components/account/ClubStanding";
+import { effectiveClubTier, earnedStandingFor } from "@/lib/loyalty/engine";
+import { autoReorderLabel } from "@/lib/membership/club-copy";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Dónde está el cliente en el Karyana Club.
+ *
+ * Esta página decía "Selecto · $30/mo · CURRENT PLAN · EXPIRED · Cambiar
+ * tarjeta" mientras la página del Club, a un clic de distancia, decía
+ * que los niveles se ganan comprando y no hay cuota. Dos historias
+ * distintas sobre lo mismo, y la que el cliente se cree es la que trae
+ * un precio y una tarjeta vencida.
+ *
+ * Ahora cuenta una sola: qué nivel tiene, cuánto le falta para el
+ * siguiente, y cómo se conserva. Lo que el cliente pagó NO se le quita
+ * —si compró Selecto, sigue con Selecto— pero la página ya no le vende
+ * nada ni le pide una tarjeta.
+ */
 export default async function MembershipAccountPage() {
   const session = await auth();
   const userId = (session?.user as any).id;
 
-  const membership = await prisma.membership.findUnique({
-    where: { userId },
-  });
+  const [membership, earned] = await Promise.all([
+    prisma.membership.findUnique({ where: { userId } }),
+    earnedStandingFor(userId),
+  ]);
 
-  const tier = membership?.tier ?? "BASICO";
-  const tierData = TIERS[tier as keyof typeof TIERS];
+  // Lo que compró, sin mirar si venció: ya no se le cobra la
+  // renovación, así que no se le quita lo que pagó.
+  const paidTier = (membership?.tier ?? "BASICO") as keyof typeof TIERS;
+  // El que de verdad manda: el mejor entre lo ganado y lo pagado.
+  const tier = (await effectiveClubTier(userId, paidTier as never)) as keyof typeof TIERS;
+  const tierData = TIERS[tier];
 
-  // Showing the plan name while the rest of the site treats the person as a
-  // non-member is how a Selecto member ends up being told that members-only
-  // bread needs Artesano. If the benefits aren't live, the page says so.
-  const hasBenefits = membershipGrantsBenefits(membership);
+  // Las preferencias del autoorden solo existen para quien pagó una
+  // membresía con caja semanal. No es parte del juego de niveles.
+  const hasWeeklyBox =
+    !!membership && (paidTier === "SELECTO" || paidTier === "LEGENDARIO");
 
   return (
     <div>
-      <h1 className="font-display text-3xl">My membership</h1>
+      <h1 className="font-display text-3xl">Karyana Club</h1>
 
-      <div className="mt-8 rounded-3xl border border-gold/30 bg-gradient-to-br from-cream to-canela-light p-8">
-        <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">
-          Current plan
-        </p>
-        <div className="mt-2 flex items-baseline gap-3">
-          <h2 className="font-display text-4xl">{tierData.name}</h2>
-          <span className="text-sm text-ink-soft">
-            {tierData.cadence === "FREE"
-              ? "Free"
-              : tierData.cadence === "MONTHLY"
-              ? `$${tierData.priceCents / 100}/mo`
-              : `$${tierData.priceCents / 100}/yr`}
-          </span>
-        </div>
+      <ClubStanding
+        tier={tier}
+        tierName={tierData.name}
+        credits={earned?.credits ?? 0}
+        pointsMultiplier={tierData.pointsMultiplier}
+        inGrace={earned?.inGrace ?? false}
+        graceDaysLeft={earned?.graceDaysLeft ?? null}
+        /* Sin fila en KlcStanding todavía: o nunca ha comprado, o falta
+           correr la migración. La pantalla lo dice con esas palabras en
+           vez de enseñar un cero que parece un error. */
+        hasStanding={earned !== null}
+        paidTier={paidTier !== "BASICO" ? TIERS[paidTier].name : null}
+      />
 
-        <div className="mt-6 space-y-2 text-sm">
-          {membership?.status === "ACTIVE" && membership.renewsAt && (
-            <p>
-              Renews on{" "}
-              <strong>
-                {membership.renewsAt.toLocaleDateString("en-CA", {
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </strong>
-            </p>
-          )}
-          {membership?.status === "CANCELED" && membership.endsAt && (
-            <p className="rounded-xl bg-red-50 px-3 py-2 text-red-700">
-              Cancelled. Benefits active until{" "}
-              <strong>
-                {membership.endsAt.toLocaleDateString("en-CA", {
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </strong>
-              .
-            </p>
-          )}
-          <p className="text-ink-soft">
-            Earns <strong>{tierData.pointsMultiplier}x</strong> points on
-            every order
-          </p>
-          {membership && !hasBenefits && (
-            <div className="rounded-xl bg-amber-50 px-3 py-2 text-amber-900">
-              <p className="font-bold">Your benefits aren&apos;t active right now</p>
-              <p className="mt-1">{membershipAccessReason(membership)}</p>
-              <p className="mt-1">
-                Members-only products and member pricing won&apos;t apply until this
-                is sorted out.
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* A declined renewal used to be a dead end: the member was told their
-            benefits had stopped with nothing on the site that could fix it. */}
-        {membership && ["ARTESANO", "SELECTO", "LEGENDARIO"].includes(tier) && (
-          <UpdateCard
-            behind={membership.status === "PAST_DUE"}
-            priceCents={tierData.priceCents}
-          />
-        )}
-
-        <MembershipManager
-  currentTier={tier as any}
-  isActive={membership?.status === "ACTIVE"}
-/>
-      </div>
-
-      {membership && hasBenefits && (tier === "SELECTO" || tier === "LEGENDARIO") && (
-        <BenefitMode current={membership.benefitMode as "WEEKLY_BOX" | "POINTS"} />
+      {hasWeeklyBox && (
+        <BenefitMode current={membership!.benefitMode as "WEEKLY_BOX" | "POINTS"} />
       )}
 
-      {membership && hasBenefits && membership.benefitMode !== "POINTS" &&
-        (tier === "SELECTO" || tier === "LEGENDARIO") && (
-          <WeeklyBoxPreferences
-            initialMode={membership.weeklyMode}
-            initialAutoDelivery={membership.autoDeliveryEnabled}
-            initialFrequency={membership.weeklyFrequency}
-          />
-        )}
+      {hasWeeklyBox && membership!.benefitMode !== "POINTS" && (
+        <WeeklyBoxPreferences
+          initialMode={membership!.weeklyMode}
+          initialAutoDelivery={membership!.autoDeliveryEnabled}
+          initialFrequency={membership!.weeklyFrequency}
+        />
+      )}
 
-      <p className="mt-6 text-sm text-ink-soft">
-        Want to compare all plans?{" "}
+      <p className="mt-8 text-sm text-ink-soft">
+        ¿Quieres ver el camino completo?{" "}
         <Link href="/memberships" className="font-medium text-canela-dark underline">
-          See plans
+          Mira cómo se sube de nivel
         </Link>
+        {hasWeeklyBox ? ` · Tu ${autoReorderLabel("es")} se configura arriba.` : ""}
       </p>
     </div>
   );

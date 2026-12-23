@@ -102,3 +102,48 @@ export function parsePickupWindowStart(
 
   return bakeryWallClockToUtc(pickupDate, hour, minute);
 }
+
+/**
+ * Una fecha y hora como la lee el cliente: en la hora de la panadería.
+ *
+ * Esto existe por un bug que llegó al correo de un cliente. Pidió un
+ * horario de 7 a 9 de la noche y su confirmación decía la 1 de la
+ * mañana. La causa es siempre la misma: `toLocaleString` sin zona usa
+ * la del servidor, y Vercel corre en UTC, así que las 7 p.m. de Calgary
+ * salen como la 1 a.m. del día siguiente.
+ *
+ * Ya había pasado una vez en las etiquetas del Studio y se arregló
+ * ahí nada más. Mientras cada lugar lo formatee a su manera va a
+ * volver a pasar, así que todo lo que le diga una hora a un cliente
+ * pasa por aquí.
+ */
+export function formatBakeryDateTime(
+  at: Date,
+  locale: string = "en",
+  opts: Intl.DateTimeFormatOptions = {}
+): string {
+  return new Intl.DateTimeFormat(locale === "es" ? "es-MX" : "en-CA", {
+    timeZone: BAKERY_TIME_ZONE,
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    ...opts,
+  }).format(at);
+}
+
+/** Solo la fecha, también en la hora de la panadería. */
+export function formatBakeryDate(
+  at: Date,
+  locale: string = "en",
+  opts: Intl.DateTimeFormatOptions = {}
+): string {
+  return new Intl.DateTimeFormat(locale === "es" ? "es-MX" : "en-CA", {
+    timeZone: BAKERY_TIME_ZONE,
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+    ...opts,
+  }).format(at);
+}

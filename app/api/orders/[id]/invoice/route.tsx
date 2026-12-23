@@ -1,3 +1,4 @@
+import { formatBakeryDate, formatBakeryDateTime } from "@/lib/time/edmonton";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
@@ -44,31 +45,17 @@ export async function GET(
   let fulfillmentDetail: string;
   if (order.fulfillmentType === "PICKUP") {
     fulfillmentDetail = order.pickupDate
-      ? `${order.pickupDate.toLocaleDateString("en-CA", {
-          weekday: "long",
-          month: "short",
-          day: "numeric",
-        })} · ${order.pickupTime ?? ""}`
+      ? `${formatBakeryDate(order.pickupDate)} · ${order.pickupTime ?? ""}`
       : "Pickup";
   } else {
     fulfillmentDetail = order.deliverySlot
-      ? order.deliverySlot.startTime.toLocaleString("en-CA", {
-          weekday: "long",
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-          minute: "2-digit",
-        })
+      ? formatBakeryDateTime(order.deliverySlot.startTime)
       : "Delivery";
   }
 
   const data: InvoiceData = {
     orderNumber: order.orderNumber,
-    date: order.createdAt.toLocaleDateString("en-CA", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    }),
+    date: formatBakeryDate(order.createdAt),
     customerName: order.user?.name ?? order.guestName ?? "Customer",
     customerEmail: order.user?.email ?? order.guestEmail ?? "",
     customerPhone: order.user?.phone ?? order.guestPhone ?? null,

@@ -3,6 +3,7 @@
  * Replaces the stub from ZIP 4.
  */
 
+import { formatBakeryDate, formatBakeryDateTime } from "@/lib/time/edmonton";
 import { prisma } from "@/lib/prisma";
 import { resend, FROM_EMAIL, ORDERS_EMAIL } from "@/lib/email/resend";
 import { render } from "@react-email/render";
@@ -56,25 +57,17 @@ export async function sendOrderEmails(orderId: string): Promise<void> {
   let fulfillmentDetail: string;
   if (order.fulfillmentType === "PICKUP") {
     fulfillmentLabel = locale === "es" ? "Recolección" : "Pickup";
+    // En la hora de la panadería, siempre. Sin zona, el servidor usa
+    // la suya —UTC en Vercel— y una recolección de la tarde salta al
+    // día siguiente.
     fulfillmentDetail = order.pickupDate
-      ? `${order.pickupDate.toLocaleDateString(
-          locale === "es" ? "es-MX" : "en-CA",
-          { weekday: "long", month: "short", day: "numeric" }
-        )} · ${order.pickupTime ?? ""}`
+      ? `${formatBakeryDate(order.pickupDate, locale)} · ${order.pickupTime ?? ""}`
       : "";
   } else {
     fulfillmentLabel = locale === "es" ? "Envío" : "Delivery";
+    // Éste es el que le dijo "1 a.m." a un cliente que escogió de 7 a 9.
     fulfillmentDetail = order.deliverySlot
-      ? order.deliverySlot.startTime.toLocaleString(
-          locale === "es" ? "es-MX" : "en-CA",
-          {
-            weekday: "long",
-            month: "short",
-            day: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-          }
-        )
+      ? formatBakeryDateTime(order.deliverySlot.startTime, locale)
       : "";
   }
 

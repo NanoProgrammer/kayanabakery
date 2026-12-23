@@ -1,3 +1,4 @@
+import { formatBakeryDate, formatBakeryDateTime } from "@/lib/time/edmonton";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/lib/auth/auth";
@@ -72,15 +73,9 @@ export default async function OrderDetailPage({
           </p>
           <p className="mt-2 text-sm">
             {order.fulfillmentType === "PICKUP"
-              ? `${order.pickupDate?.toLocaleDateString("en-CA")} · ${order.pickupTime}`
+              ? `${order.pickupDate ? formatBakeryDate(order.pickupDate) : ""} · ${order.pickupTime}`
               : order.deliverySlot
-              ? order.deliverySlot.startTime.toLocaleString("en-CA", {
-                  weekday: "long",
-                  month: "short",
-                  day: "numeric",
-                  hour: "numeric",
-                  minute: "2-digit",
-                })
+              ? formatBakeryDateTime(order.deliverySlot.startTime)
               : ""}
           </p>
         </div>

@@ -1,3 +1,4 @@
+import type { MembershipTier } from "@/lib/membership/tiers";
 import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import * as field from "@/lib/validation/fields";
@@ -6,7 +7,6 @@ import { prisma } from "@/lib/prisma";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { writeClient as sanityClient } from "@/sanity/lib/client";
 import { createSanityOrder } from "@/lib/orders/sanity-sync";
-import { effectiveTier } from "@/lib/membership/access";
 import { formatPickupFromForm, formatPickupWindow } from "@/lib/studio/pickup-label";
 import {
   describeChoices,
@@ -243,7 +243,15 @@ export async function POST(req: Request) {
 
   // El mejor entre lo que ganó y lo que pagó. Nadie baja de lo que
   // compró, y sube solo cuando lo alcanza.
-  const tier = await effectiveClubTier(user?.id ?? null, effectiveTier(user?.membership));
+  // El nivel que COMPRÓ, sin filtrar por vencimiento: ya no cobramos la
+  // renovación, así que una membresía vencida no le quita lo que pagó.
+  // Pasar effectiveTier() aquí devolvía BASICO para una membresía
+  // vencida mientras la cuenta seguía mostrando Selecto — un cliente
+  // en dos niveles a la vez.
+  const tier = await effectiveClubTier(
+    user?.id ?? null,
+    ((user?.membership?.tier as MembershipTier | undefined) ?? "BASICO")
+  );
   const hasUsedFirstFreeDelivery = (user?.orders?.length ?? 0) > 0;
 
   // Persist the phone number a logged-in user just entered (no phone on file yet)

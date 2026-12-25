@@ -5,6 +5,7 @@ import { ProductDetail } from "@/components/product/ProductDetail";
 import { ogImageUrl, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from "@/sanity/lib/image";
 import { getRequestOrigin } from "@/lib/seo/origin";
 import { cleanMetaText } from "@/lib/seo/meta";
+import { buildProductJsonLd } from "@/lib/seo/product-jsonld";
 import type { Product } from "@/types";
 
 export const revalidate = 60;
@@ -37,23 +38,12 @@ export default async function ProductPage({
     ogImageUrl(product.gallery?.[0]) ??
     `${origin}/og-default.jpg`;
 
-  const productJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description: cleanMetaText(product.description),
-    image: [imageUrl],
-    url: pageUrl,
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "CAD",
-      price: product.price,
-      availability: product.inStock
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-      url: pageUrl,
-    },
-  };
+  const productJsonLd = buildProductJsonLd({
+    product,
+    slug: joinSlug(slug),
+    pageUrl,
+    imageUrl,
+  });
 
   return (
     <>
@@ -108,6 +98,8 @@ export async function generateMetadata({
       description,
       url: pageUrl,
       type: "website",
+      // Setting openGraph here replaces the layout's, locale included.
+      locale: "en_CA",
       images: [{ url: imageUrl, width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT }],
     },
     twitter: {

@@ -12,6 +12,16 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "img.youtube.com" },
     ],
   },
+  // Older links used /products/<slug>, which has no page of its own.
+  async redirects() {
+    return [
+      {
+        source: "/products/:slug+",
+        destination: "/product/:slug+",
+        permanent: true,
+      },
+    ];
+  },
   experimental: {
     serverActions: { bodySizeLimit: "5mb" },
   },

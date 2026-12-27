@@ -9,8 +9,14 @@ const schema = z.object({
   yourEmail: field.email,
   friendName: field.personName,
   friendEmail: field.email,
+  friendPhone: field.phone,
   situation: field.text(1, 200, "Situation"),
   personalMessage: field.optionalMultiline(800, "Message"),
+  // The nominee isn't the one typing, so whoever is must say they were allowed
+  // to share this. Enforced here too, not just by the checkbox.
+  consent: z.literal(true, {
+    errorMap: () => ({ message: "The nominee's authorization is required" }),
+  }),
 });
 
 function escapeHtml(s: string) {
@@ -24,7 +30,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input" }, { status: 400 });
   }
 
-  const { yourName, yourEmail, friendName, friendEmail, situation, personalMessage } = parsed.data;
+  const { yourName, yourEmail, friendName, friendEmail, friendPhone, situation, personalMessage } = parsed.data;
 
   if (yourEmail.toLowerCase() === friendEmail.toLowerCase()) {
     return NextResponse.json({ error: "You can't nominate yourself" }, { status: 400 });
@@ -46,12 +52,15 @@ export async function POST(req: Request) {
         <p><b>Nominated by:</b> ${escapeHtml(yourName)} &lt;${escapeHtml(yourEmail)}&gt;</p>
         <hr/>
         <p><b>Nominee:</b> ${escapeHtml(friendName)} &lt;${escapeHtml(friendEmail)}&gt;</p>
+        <p><b>Phone:</b> <a href="tel:${escapeHtml(friendPhone)}">${escapeHtml(friendPhone)}</a></p>
         <p><b>Situation:</b> ${escapeHtml(situation)}</p>
         ${
           personalMessage
             ? `<p><b>Message:</b></p><p style="white-space:pre-wrap">${escapeHtml(personalMessage)}</p>`
             : ""
         }
+        <hr/>
+        <p><b>Authorization:</b> ${escapeHtml(yourName)} confirmed that the nominee authorized sharing this information.</p>
       `,
     });
   } catch (err: any) {

@@ -11,8 +11,10 @@ type FormState = {
   yourEmail: string;
   friendName: string;
   friendEmail: string;
+  friendPhone: string;
   situation: string;
   personalMessage: string;
+  consent: boolean;
 };
 
 const INITIAL: FormState = {
@@ -20,8 +22,10 @@ const INITIAL: FormState = {
   yourEmail: "",
   friendName: "",
   friendEmail: "",
+  friendPhone: "",
   situation: "",
   personalMessage: "",
+  consent: false,
 };
 
 
@@ -105,7 +109,7 @@ export default function NominationForm({
   const [submitted, setSubmitted] = useState(false);
   const [count, setCount] = useState(initialCount);
 
-  function update<K extends keyof FormState>(key: K, value: string) {
+  function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((f) => ({ ...f, [key]: value }));
   }
 
@@ -117,12 +121,35 @@ export default function NominationForm({
       !form.yourEmail ||
       !form.friendName ||
       !form.friendEmail ||
+      !form.friendPhone.trim() ||
       !form.situation
     ) {
       toast.error(
         locale === "es"
           ? "Completa los campos requeridos"
           : "Please fill in the required fields"
+      );
+      return;
+    }
+
+    // Same shape the API accepts: ten digits, or an international number
+    // written with its "+". Checked here so the message is in their language.
+    const phoneDigits = form.friendPhone.replace(/\D/g, "").length;
+    const minDigits = form.friendPhone.trim().startsWith("+") ? 8 : 10;
+    if (phoneDigits < minDigits || phoneDigits > 15) {
+      toast.error(
+        locale === "es"
+          ? "Revisa el teléfono de la persona nominada"
+          : "Please check the nominee's phone number"
+      );
+      return;
+    }
+
+    if (!form.consent) {
+      toast.error(
+        locale === "es"
+          ? "Confirma que la persona te autorizó a compartir sus datos"
+          : "Please confirm the nominee authorized you to share their information"
       );
       return;
     }
@@ -192,6 +219,15 @@ const t = {
     locale === "es"
       ? "Correo de la persona nominada"
       : "Nominee's email",
+  friendPhone:
+    locale === "es"
+      ? "Teléfono de la persona nominada"
+      : "Nominee's phone",
+  consent:
+    locale === "es"
+      ? "Confirmo que la persona nominada me autorizó a compartir sus datos personales y su situación con Karyana Bakery para esta nominación."
+      : "I confirm that the nominee has authorized me to share their personal information and situation with Karyana Bakery for this nomination.",
+  privacy: locale === "es" ? "Política de Privacidad" : "Privacy Policy",
   situation:
   locale === "es"
     ? "¿Qué situación está atravesando?"
@@ -348,6 +384,13 @@ other: locale === "es" ? "Otra situación" : "Other",
             onChange={(v) => update("friendEmail", v)}
             required
           />
+          <Field
+            label={t.friendPhone + " *"}
+            type="tel"
+            value={form.friendPhone}
+            onChange={(v) => update("friendPhone", v)}
+            required
+          />
 <div>
   <label className="text-xs font-bold uppercase tracking-[0.2em] text-ink-soft">
     {t.situation + " *"}
@@ -418,6 +461,29 @@ other: locale === "es" ? "Otra situación" : "Other",
             />
             <p className="mt-1 text-right text-[10px] text-ink-soft">
               {form.personalMessage.length}/800
+            </p>
+          </div>
+
+          <div className="md:col-span-2 flex items-start gap-3 text-sm leading-relaxed text-ink-soft">
+            <input
+              id="nomination-consent"
+              type="checkbox"
+              checked={form.consent}
+              onChange={(e) => update("consent", e.target.checked)}
+              required
+              className="mt-1 h-4 w-4 shrink-0 accent-canela-dark"
+            />
+            <p>
+              <label htmlFor="nomination-consent" className="cursor-pointer">
+                {t.consent + " *"}
+              </label>{" "}
+              <Link
+                href="/privacy"
+                target="_blank"
+                className="text-canela-dark underline"
+              >
+                {t.privacy}
+              </Link>
             </p>
           </div>
 

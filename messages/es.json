@@ -1,5 +1,11 @@
 {
   "common": {
+    "share": "Compartir",
+    "sharePage": "Compartir esta página",
+    "chatWhatsApp": "Escríbenos por WhatsApp",
+    "whatsAppGreeting": "¡Hola, Karyana Bakery! Tengo una pregunta sobre:",
+    "linkCopied": "¡Enlace copiado!",
+    "copyFailed": "No se pudo copiar el enlace",
     "shop": "Tienda",
     "menu": "Menú",
     "cart": "Carrito",

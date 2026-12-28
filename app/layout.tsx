@@ -8,6 +8,7 @@ import { LocaleProvider } from "@/lib/i18n/locale-provider";
 import { getServerLocale } from "@/lib/i18n/server";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { FloatingShare } from "@/components/layout/FloatingShare";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { TopperSuggestions } from "@/components/cart/TopperSuggestions";
@@ -119,6 +120,7 @@ export default async function RootLayout({
 </main>
             <Footer
             />
+            <FloatingShare />
             <CartDrawer />
             {/* Offers a topper when a tres leches is added. Decides nothing
                 itself — it asks the server whether to open at all. */}

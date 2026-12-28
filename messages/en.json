@@ -1,5 +1,10 @@
 {
   "common": {
+    "share": "Share",
+    "sharePage": "Share this page",
+    "shareWhatsApp": "Share this page on WhatsApp",
+    "linkCopied": "Link copied!",
+    "copyFailed": "Couldn't copy the link",
     "shop": "Shop",
     "menu": "Menu",
     "cart": "Cart",

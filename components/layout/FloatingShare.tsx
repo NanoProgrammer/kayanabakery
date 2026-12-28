@@ -21,9 +21,12 @@ const HIDDEN_ON = [
   "/referral-verify",
 ];
 
+// The bakery's WhatsApp, in the digits-only form wa.me expects.
+const WHATSAPP_NUMBER = "14033833681";
+
 /**
- * Two buttons that follow the visitor around the site: send the current page
- * by WhatsApp, or share it any other way.
+ * Two buttons that follow the visitor around the site: write to the bakery on
+ * WhatsApp, or share the current page with a friend.
  */
 export function FloatingShare() {
   const { t } = useLocale();
@@ -43,10 +46,13 @@ export function FloatingShare() {
     };
   }
 
-  function shareOnWhatsApp() {
+  function chatOnWhatsApp() {
+    // The page goes in the message, so the bakery knows what is being asked
+    // about. The customer can edit it before sending.
     const { title, url } = currentPage();
+    const text = `${t("common.whatsAppGreeting")}\n${title}\n${url}`;
     window.open(
-      `https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`,
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,
       "_blank",
       "noopener,noreferrer"
     );
@@ -80,8 +86,8 @@ export function FloatingShare() {
     <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-40 flex flex-col items-start gap-3 print:hidden">
       <button
         type="button"
-        onClick={shareOnWhatsApp}
-        aria-label={t("common.shareWhatsApp")}
+        onClick={chatOnWhatsApp}
+        aria-label={t("common.chatWhatsApp")}
         className={`${base} bg-[#1a7f45] text-white`}
       >
         <MessageCircle className="h-5 w-5" />

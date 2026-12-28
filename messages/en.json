@@ -2,7 +2,8 @@
   "common": {
     "share": "Share",
     "sharePage": "Share this page",
-    "shareWhatsApp": "Share this page on WhatsApp",
+    "chatWhatsApp": "Message us on WhatsApp",
+    "whatsAppGreeting": "Hi Karyana Bakery! I have a question about:",
     "linkCopied": "Link copied!",
     "copyFailed": "Couldn't copy the link",
     "shop": "Shop",

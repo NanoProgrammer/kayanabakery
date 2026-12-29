@@ -60,6 +60,7 @@
     "test:free-bread-coupon": "npx tsx scripts/test-free-bread-coupon.ts",
     "test:roadmap": "npx tsx scripts/test-roadmap.ts",
     "test:home-sections": "npx tsx scripts/test-home-sections.ts",
+    "test:club-access": "npx tsx scripts/test-club-tier-access.ts",
     "test:club-not-for-sale": "npx tsx scripts/test-club-is-not-for-sale.ts",
     "test:bestsellers": "npx tsx scripts/test-bestsellers.ts",
     "test:customer-lookup": "npx tsx scripts/test-customer-lookup.ts",

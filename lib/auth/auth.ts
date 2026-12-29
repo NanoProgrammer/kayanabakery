@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { authConfig } from "./auth.config";
-import { effectiveTier } from "@/lib/membership/access";
+import { clubTierOf } from "@/lib/loyalty/engine";
 
 const loginSchema = z.object({
   // Lower-cased to match how it was stored. Registration normalises the
@@ -66,7 +66,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           name: user.name,
           image: user.image,
           role: user.role,
-          tier: effectiveTier(user.membership),
+          tier: await clubTierOf(user.id, user.membership),
           points: user.pointsBalance,
         } as any;
       },
@@ -90,7 +90,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             include: { membership: MEMBERSHIP_FOR_SESSION },
           });
           if (u) {
-            token.tier = effectiveTier(u.membership);
+            token.tier = await clubTierOf(u.id, u.membership);
             token.points = u.pointsBalance;
             token.role = u.role;
             (token as any).refreshedAt = Date.now();

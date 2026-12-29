@@ -435,5 +435,20 @@ export async function effectiveClubTier(
   return rank(earned.tier) > rank(paidTier) ? (earned.tier as MembershipTier) : paidTier;
 }
 
+/**
+ * El nivel de un cliente a partir de su fila de membresía.
+ *
+ * Es la misma pregunta que hace /api/checkout, en un solo sitio: la sesión,
+ * el checkout y la cuenta usaban effectiveTier(), que no sabe nada de los KLC
+ * y da Básico cuando la membresía vieja venció. Así, quien ganó Artesano
+ * comprando seguía viendo los productos exclusivos con candado.
+ */
+export async function clubTierOf(
+  userId: string,
+  membership: { tier: MembershipTier | string } | null | undefined
+): Promise<MembershipTier> {
+  return effectiveClubTier(userId, (membership?.tier as MembershipTier | undefined) ?? "BASICO");
+}
+
 /** Los umbrales, para que una página no los vuelva a escribir a mano. */
 export { TIER_THRESHOLDS };

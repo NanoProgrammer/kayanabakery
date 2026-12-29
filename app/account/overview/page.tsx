@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { Coins, Package, Truck, Crown } from "lucide-react";
 import { formatCents } from "@/lib/checkout/pricing";
 import { TIERS } from "@/lib/membership/tiers";
-import { effectiveTier } from "@/lib/membership/access";
+import { clubTierOf } from "@/lib/loyalty/engine";
 import { Suspense } from "react";
 import { WelcomeBanner } from "@/components/account/WelcomeBanner";
 import { ReferralVerificationReminder } from "@/components/account/ReferralVerificationReminder";
@@ -38,8 +38,7 @@ export default async function OverviewPage() {
 
   if (!user) redirect("/login");
 
-  const tier =
-    effectiveTier(user.membership);
+  const tier = await clubTierOf(user.id, user.membership);
   const tierData = TIERS[tier as keyof typeof TIERS];
 
   return (

@@ -1,7 +1,7 @@
 import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
-import { effectiveTier } from "@/lib/membership/access";
+import { clubTierOf } from "@/lib/loyalty/engine";
 
 export const metadata = { title: "Checkout" };
 
@@ -40,6 +40,10 @@ export default async function CheckoutPage() {
     ]);
   }
 
+  // El mismo nivel que cobra /api/checkout. Con otra regla aquí, la página
+  // bloqueaba el carrito de alguien a quien el servidor sí le vendía.
+  const tier = user ? await clubTierOf(user.id, user.membership) : "BASICO";
+
   return (
     <CheckoutForm
       user={
@@ -50,7 +54,7 @@ export default async function CheckoutPage() {
               email: user.email,
               phone: user.phone,
               pointsBalance: user.pointsBalance ?? 0,
-              tier: effectiveTier(user.membership),
+              tier,
               hasUsedFirstFreeDelivery: (user.orders?.length ?? 0) > 0,
             }
           : null

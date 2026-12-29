@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { Crown, ArrowRight } from "lucide-react";
 import { useLocale } from "@/lib/i18n/locale-provider";
-import { CLUB_NAME } from "@/lib/membership/club-copy";
+import { CLUB_NAME, earnedClubCopy } from "@/lib/membership/club-copy";
+import { TIER_THRESHOLDS } from "@/lib/loyalty/klc";
 
 export function MembershipTeaser() {
   const { locale } = useLocale();
+  const copy = earnedClubCopy(locale);
 
   const tiers = [
     {
       name: "Básico",
-      price: locale === "es" ? "Gratis" : "Free",
+      reach: locale === "es" ? "Al registrarte" : "When you join",
       perks:
         locale === "es"
           ? "Pan fresco a precio regular"
@@ -19,18 +21,16 @@ export function MembershipTeaser() {
     },
     {
       name: "Artesano",
-      price: locale === "es" ? "1er año gratis" : "1st year free",
-      priceSub: locale === "es" ? "luego $39/año" : "then $39/yr",
+      reach: `${TIER_THRESHOLDS.ARTESANO} KLC`,
       perks:
         locale === "es"
           ? "Envío gratis · 2x puntos · Exclusivos"
           : "Free delivery · 2x points · Exclusives",
-      featured: false,
       highlight: true,
     },
     {
       name: "Selecto",
-      price: "$30/mo",
+      reach: `${TIER_THRESHOLDS.SELECTO} KLC`,
       perks:
         locale === "es"
           ? "Prioridad en entregas · 4x puntos"
@@ -39,7 +39,7 @@ export function MembershipTeaser() {
     },
     {
       name: "Legendario",
-      price: "$50/mo",
+      reach: `${TIER_THRESHOLDS.LEGENDARIO} KLC`,
       perks:
         locale === "es"
           ? "Acceso total · 5x puntos"
@@ -74,15 +74,13 @@ export function MembershipTeaser() {
               )}
             </h2>
             <p className="mt-4 max-w-md text-base text-ink-soft md:text-lg">
-              {locale === "es"
-                ? "No es una cuota: es una precompra. El 100% de lo que pagas vuelve a ti en puntos para gastar en lo que quieras, y de paso tienes prioridad y acceso a cosas que no están abiertas al público. Artesano es gratis el primer año."
-                : "It isn't a fee — it's a prepayment. 100% of what you pay comes back as points to spend on whatever you like, and you get priority and access to things that aren't open to the public. Artesano is free for the first year."}
+              {copy.whatItIs} {copy.money}
             </p>
             <Link
               href="/memberships"
               className="btn-gold mt-8 inline-flex"
             >
-              {locale === "es" ? "Ver planes" : "See plans"}
+              {locale === "es" ? "Ver niveles" : "See levels"}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -104,18 +102,10 @@ export function MembershipTeaser() {
                     {locale === "es" ? "Popular" : "Most loved"}
                   </span>
                 )}
-                {t.highlight && (
-                  <span className="mb-2 inline-block rounded-full bg-canela-dark/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-canela-dark">
-                    {locale === "es" ? "1er año gratis" : "1st year free"}
-                  </span>
-                )}
                 <p className="font-display text-xl">{t.name}</p>
                 <p className="mt-1 text-sm font-bold text-canela-dark">
-                  {t.price}
+                  {t.reach}
                 </p>
-                {t.priceSub && (
-                  <p className="text-[10px] text-ink-soft">{t.priceSub}</p>
-                )}
                 <p className="mt-2 text-xs leading-snug text-ink-soft">
                   {t.perks}
                 </p>

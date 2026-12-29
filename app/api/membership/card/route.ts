@@ -25,7 +25,24 @@ export const dynamic = "force-dynamic";
  * rather than left for the next cron run: someone who has just fixed their
  * card expects to be a member again now, not tomorrow morning.
  */
+/**
+ * YA NO COBRA. Guardar una tarjeta aquí cobraba en el acto cualquier
+ * membresía vencida. El Club ya no tiene cuota, así que la ruta queda
+ * cerrada igual que /subscribe y el cron de renovaciones.
+ */
+const CARD_UPDATES_CLOSED = true;
+
 export async function POST(req: Request) {
+  if (CARD_UPDATES_CLOSED) {
+    return NextResponse.json(
+      {
+        error:
+          "El Karyana Club ya no tiene cuota. Tu nivel sube comprando — no hay nada que pagar.",
+      },
+      { status: 410 }
+    );
+  }
+
   const session = await auth();
   const userId = (session?.user as any)?.id;
   if (!userId) {

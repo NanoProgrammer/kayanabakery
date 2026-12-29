@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { X, Crown, Check, CreditCard } from "lucide-react";
+import { X, Crown, Check } from "lucide-react";
 import { useLocale } from "@/lib/i18n/locale-provider";
+import { TIER_THRESHOLDS } from "@/lib/loyalty/klc";
 
 /**
  * Modal shown when a non-member adds a members-only product to cart.
  * Product IS added to cart — this is an upsell nudge.
  * Checkout is gated by MembershipGate.
  *
- * All subscribe actions redirect to /membership/checkout?tier=ARTESANO
- * which requires card on file via Square. No free pass without card.
+ * Levels are earned by buying, never sold: this links to /memberships and
+ * must not mention a price or a card.
  */
 export function MembershipUpsellModal({
   productName,
@@ -23,9 +24,7 @@ export function MembershipUpsellModal({
 }) {
   const { locale } = useLocale();
 
-  const checkoutUrl = `/membership/checkout?tier=ARTESANO&callbackUrl=${encodeURIComponent(
-    typeof window !== "undefined" ? window.location.pathname : "/"
-  )}`;
+  const returnTo = typeof window !== "undefined" ? window.location.pathname : "/";
 
   return (
     <div
@@ -60,22 +59,22 @@ export function MembershipUpsellModal({
           <p className="mt-2 text-center text-sm text-ink-soft">
             <strong>{productName}</strong>{" "}
             {locale === "es"
-              ? "fue agregado a tu carrito. Para completar la compra necesitas membresía Artesano."
-              : "was added to your cart. To complete purchase you need an Artesano membership."}
+              ? "fue agregado a tu carrito. Para completar la compra necesitas nivel Artesano."
+              : "was added to your cart. To complete purchase you need Artesano level."}
           </p>
 
           {/* Benefits */}
           <div className="mt-4 rounded-2xl border border-canela/20 bg-canela-light/30 p-4">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-canela-dark">
               Artesano —{" "}
-              {locale === "es" ? "primer año gratis" : "first year free"}
+              {locale === "es" ? "se gana comprando" : "earned by buying"}
             </p>
             <ul className="space-y-1.5 text-xs text-ink-soft">
               <li className="flex items-center gap-1.5">
                 <Check className="h-3 w-3 text-canela-dark" />
                 {locale === "es"
-                  ? "$0 hoy · $39/año después del primer año"
-                  : "$0 today · $39/year after first year"}
+                  ? `Se alcanza con ${TIER_THRESHOLDS.ARTESANO} KLC · sin cuota`
+                  : `Reached with ${TIER_THRESHOLDS.ARTESANO} KLC · no fee`}
               </li>
               <li className="flex items-center gap-1.5">
                 <Check className="h-3 w-3 text-canela-dark" />
@@ -100,15 +99,14 @@ export function MembershipUpsellModal({
             {!isLoggedIn ? (
               <>
                 <Link
-                  href={`/register?callbackUrl=${encodeURIComponent(checkoutUrl)}`}
+                  href={`/register?callbackUrl=${encodeURIComponent(returnTo)}`}
                   className="btn-primary flex w-full items-center justify-center gap-2"
                   onClick={onClose}
                 >
-                  <CreditCard className="h-4 w-4" />
-                  {locale === "es" ? "Crear cuenta y suscribirme" : "Create account & subscribe"}
+                  {locale === "es" ? "Crear cuenta gratis" : "Create a free account"}
                 </Link>
                 <Link
-                  href={`/login?callbackUrl=${encodeURIComponent(checkoutUrl)}`}
+                  href={`/login?callbackUrl=${encodeURIComponent(returnTo)}`}
                   className="btn-ghost flex w-full items-center justify-center gap-2"
                   onClick={onClose}
                 >
@@ -117,14 +115,11 @@ export function MembershipUpsellModal({
               </>
             ) : (
               <Link
-                href={checkoutUrl}
+                href="/memberships"
                 className="btn-primary flex w-full items-center justify-center gap-2"
                 onClick={onClose}
               >
-                <CreditCard className="h-4 w-4" />
-                {locale === "es"
-                  ? "Suscribirme — primer año gratis"
-                  : "Subscribe — first year free"}
+                {locale === "es" ? "Ver cómo se sube de nivel" : "See how levels work"}
               </Link>
             )}
 
@@ -133,16 +128,10 @@ export function MembershipUpsellModal({
               className="w-full text-center text-xs text-ink-soft underline-offset-2 hover:underline"
             >
               {locale === "es"
-                ? "Continuar sin membresía (se revisará al pagar)"
-                : "Continue without membership (checked at checkout)"}
+                ? "Seguir comprando (se revisará al pagar)"
+                : "Keep shopping (checked at checkout)"}
             </button>
           </div>
-
-          <p className="mt-3 text-center text-[10px] text-ink-soft">
-            {locale === "es"
-              ? "Tarjeta requerida. Sin cargo hoy. $39/año después del primer año."
-              : "Card required. No charge today. $39/year after first year."}
-          </p>
         </div>
       </div>
     </div>

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Lock, Crown, CreditCard, Check } from "lucide-react";
+import { Lock, Crown, Check } from "lucide-react";
 import { useLocale } from "@/lib/i18n/locale-provider";
+import { TIER_THRESHOLDS } from "@/lib/loyalty/klc";
 
 /**
  * Blocks checkout when member-only items are in cart but user
@@ -10,8 +11,8 @@ import { useLocale } from "@/lib/i18n/locale-provider";
  *
  * Flow:
  *   1. Not logged in → "Sign up / Sign in to continue"
- *   2. Logged in, no membership → Redirect to /membership/checkout?tier=ARTESANO
- *      where they enter their card. No free pass without card on file.
+ *   2. Logged in, below Artesano → explain how the level is earned and link to
+ *      /memberships. Levels are not for sale, so nothing here asks for a card.
  */
 export function MembershipGate({
   isLoggedIn,
@@ -36,8 +37,8 @@ export function MembershipGate({
           </h3>
           <p className="mt-1 text-sm text-ink-soft">
             {locale === "es"
-              ? "Los siguientes productos requieren membresía Artesano o superior:"
-              : "The following items require an Artesano membership or higher:"}
+              ? "Los siguientes productos requieren nivel Artesano o superior:"
+              : "The following items require Artesano level or higher:"}
           </p>
           <ul className="mt-2 space-y-1">
             {memberOnlyItems.map((name) => (
@@ -72,8 +73,8 @@ export function MembershipGate({
                     <p className="font-display text-lg">Artesano</p>
                     <p className="text-xs text-ink-soft">
                       {locale === "es"
-                        ? "Primer año GRATIS · Luego $39/año · Tarjeta requerida"
-                        : "First year FREE · Then $39/year · Card required"}
+                        ? `Se gana comprando · ${TIER_THRESHOLDS.ARTESANO} KLC · Sin cuota`
+                        : `Earned by buying · ${TIER_THRESHOLDS.ARTESANO} KLC · No fee`}
                     </p>
                   </div>
                 </div>
@@ -97,21 +98,17 @@ export function MembershipGate({
                 </ul>
               </div>
 
-              {/* Redirect to membership checkout — requires card on file */}
               <Link
-                href="/membership/checkout?tier=ARTESANO&callbackUrl=/checkout"
+                href="/memberships"
                 className="btn-primary inline-flex w-full items-center justify-center gap-2"
               >
-                <CreditCard className="h-4 w-4" />
-                {locale === "es"
-                  ? "Suscribirme — primer año gratis"
-                  : "Subscribe — first year free"}
+                {locale === "es" ? "Ver cómo se sube de nivel" : "See how levels work"}
               </Link>
 
-              <p className="mt-2 text-center text-[10px] text-ink-soft">
+              <p className="mt-2 text-center text-xs text-ink-soft">
                 {locale === "es"
-                  ? "Se requiere tarjeta. No se cobra hoy. Se renueva a $39/año después del primer año."
-                  : "Card required. No charge today. Renews at $39/year after first year."}
+                  ? "Para pagar ahora, quita estos productos de tu carrito."
+                  : "To check out now, remove these items from your cart."}
               </p>
             </div>
           )}

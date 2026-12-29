@@ -86,6 +86,26 @@ for (const { needle, what } of FORBIDDEN) {
   check(`no ${what}`, offenders, []);
 }
 
+console.log("\n  nor does anything outside the page that talks about levels");
+const ELSEWHERE = [
+  "components/home/MembershipTeaser.tsx",
+  "components/membership/MembershipGate.tsx",
+  "components/membership/MembershipUpsellModal.tsx",
+  "app/(pages)/membership/checkout/page.tsx",
+].map((f) => ({ file: f, src: visibleSource(f) }));
+const FEES = /\$(39|30|50)\b|\/yr|\/mo\b|\/año|\/year|first year|primer año|1er año|card required|tarjeta requerida|se requiere tarjeta|membership\/checkout|SquareSubscriptionCheckout/i;
+check("no fee, card or checkout link", ELSEWHERE.filter((f) => FEES.test(f.src)).map((f) => f.file), []);
+
+console.log("\n  and every route that could charge a fee is shut");
+for (const [file, flag] of [
+  ["app/api/cron/renew-memberships/route.ts", "CHARGING_DISABLED"],
+  ["app/api/membership/subscribe/route.ts", "SUBSCRIPTIONS_CLOSED"],
+  ["app/api/membership/card/route.ts", "CARD_UPDATES_CLOSED"],
+]) {
+  const src = visibleSource(file);
+  check(`${file} is closed`, src.includes(`const ${flag} = true`) && src.includes(`if (${flag})`), true);
+}
+
 console.log("\n  the page says how a level IS reached");
 const tiers = all.find((f) => f.file === "components/membership/ClubTiers.tsx")!.src;
 // KLC, not dollars, is what a column leads with.

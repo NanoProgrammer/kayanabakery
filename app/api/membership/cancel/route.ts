@@ -59,7 +59,17 @@ export async function DELETE() {
       await syncCustomerToSanity(membership.userId);
     });
 
-    return NextResponse.json({ success: true });
+    // Cancelar ya no cancela un cobro, porque no hay cobro: el Club dejó
+    // de tener cuota. Se deja funcionando —nadie debería quedar atrapado
+    // en algo que no pidió— pero la respuesta dice las dos cosas que la
+    // clienta de verdad quiere saber: que no se le iba a cobrar nada, y
+    // que no pierde el nivel que pagó.
+    return NextResponse.json({
+      success: true,
+      keptTier: membership.tier,
+      message:
+        "Listo. No se te iba a cobrar nada: el Karyana Club ya no tiene cuota. Conservas tu nivel y los puntos que ya tienes.",
+    });
   } catch (err: any) {
     console.error("[membership/cancel]", err);
     return NextResponse.json(

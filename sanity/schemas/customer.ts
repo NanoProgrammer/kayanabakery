@@ -51,21 +51,37 @@ export default defineType({
 
     defineField({
       name: "tier",
-      title: "Membership",
+      title: "Nivel del Club",
       type: "string",
       readOnly: true,
-      description: "None means they have an account but no membership.",
+      description:
+        "El nivel que tiene en el Karyana Club. Se gana comprando, no se paga. Si dice None es que tiene cuenta y todavía no ha llegado a ningún nivel.",
     }),
-    defineField({ name: "membershipStatus", title: "Membership status", type: "string", readOnly: true }),
+    defineField({
+      name: "membershipStatus",
+      title: "Estado de la membresía anterior",
+      type: "string",
+      readOnly: true,
+      description:
+        "De cuando el Club se pagaba. Ya no se cobra nada, así que ACTIVE o EXPIRED aquí no cambian lo que el cliente recibe: conserva el nivel que pagó aunque diga EXPIRED.",
+    }),
     defineField({
       name: "isTrial",
-      title: "In free trial",
+      title: "Venía de la prueba gratis",
       type: "boolean",
       readOnly: true,
-      description: "Artesano is free for the first year — these have paid nothing yet.",
+      description:
+        "Del esquema viejo, cuando Artesano era gratis el primer año. Ya no significa nada: no se le va a cobrar ni a éste ni a nadie.",
     }),
-    defineField({ name: "memberSince", title: "Member since", type: "datetime", readOnly: true }),
-    defineField({ name: "renewsAt", title: "Renews", type: "datetime", readOnly: true }),
+    defineField({ name: "memberSince", title: "Miembro desde", type: "datetime", readOnly: true }),
+    defineField({
+      name: "renewsAt",
+      title: "Renovaba el (ya no se cobra)",
+      type: "datetime",
+      readOnly: true,
+      description:
+        "La fecha en que se le habría cobrado cuando el Club era de pago. Pasó o pasará sin cobrar nada.",
+    }),
 
     defineField({
       name: "weeklyMode",

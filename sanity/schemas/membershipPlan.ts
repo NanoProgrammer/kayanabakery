@@ -16,11 +16,15 @@ export const membershipPlan = defineType({
       type: "string",
       options: {
         list: [
-          { title: "Básico (Free)", value: "BASICO" },
-          { title: "Artesano ($39/year)", value: "ARTESANO" },
-          { title: "Selecto ($30/month)", value: "SELECTO" },
-          { title: "Legendario ($50/month)", value: "LEGENDARIO" },
-          { title: "Embajador (free, approval)", value: "EMBAJADOR" },
+          // Sin precios: los niveles del Club se ganan comprando, no se
+          // cobran. Mientras este desplegable dijera "$39/year", quien lo
+          // abriera en el Studio seguiría creyendo que se cobran — que es
+          // justo lo que preguntó Rubén.
+          { title: "Básico — al registrarte", value: "BASICO" },
+          { title: "Artesano — 4 KLC", value: "ARTESANO" },
+          { title: "Selecto — 10 KLC", value: "SELECTO" },
+          { title: "Legendario — 18 KLC y 4 compras propias", value: "LEGENDARIO" },
+          { title: "Embajador — por invitación", value: "EMBAJADOR" },
         ],
       },
       validation: (r) => r.required(),

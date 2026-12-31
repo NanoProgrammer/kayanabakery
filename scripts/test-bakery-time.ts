@@ -19,6 +19,7 @@ import {
   formatBakeryDate,
   bakeryWallClockToUtc,
 } from "../lib/time/edmonton";
+import { formatPickupWindow } from "../lib/studio/pickup-label";
 
 let passed = 0;
 let failed = 0;
@@ -85,6 +86,29 @@ const midnight = bakeryWallClockToUtc("2026-12-24", 0);
 check("medianoche del 24 es el 24", formatBakeryDate(midnight, "es").includes("24"), true);
 const elevenPm = bakeryWallClockToUtc("2026-12-23", 23);
 check("las 11 de la noche siguen siendo el 23", formatBakeryDate(elevenPm, "es").includes("23"), true);
+
+console.log("\n  la ventana que el cliente escogió");
+// Rubén otra vez: un pedido de rosca con entrega de 7 a 9 de la noche
+// del 5 de enero, y el correo decía "Jan 6, 1:00 a.m.".
+//
+// La comanda siempre salió bien porque imprime el texto que el cliente
+// escogió. El correo armaba su propia línea desde startTime — una
+// segunda manera de decir la hora, y la segunda es la que se equivoca.
+// Ahora usa la misma función que la comanda.
+const roscaStart = bakeryWallClockToUtc("2026-01-05", 19);
+const roscaEnd = bakeryWallClockToUtc("2026-01-05", 21);
+const window = formatPickupWindow(roscaStart, roscaEnd);
+check("dice las 7 de la noche", window.includes("7:00"), true);
+check("y hasta las 9", window.includes("9:00"), true);
+// Lo que vio el cliente de Rubén.
+check("no dice la 1 ni las 2 de la mañana", /\b1:00 a|\b2:00 a/.test(window), false);
+check("es el 5 de enero, no el 6", window.includes("Jan 5"), true);
+// Un cliente que escoge una ventana de dos horas tiene que ver las dos
+// horas. Antes el correo mostraba una sola, aunque fuera la correcta.
+check("muestra el rango completo, no una sola hora", window.includes("-"), true);
+// Si el slot no trae fin, no se inventa uno.
+check("sin hora de fin, solo la de inicio", formatPickupWindow(roscaStart, null).includes("-"), false);
+check("...y esa sigue siendo correcta", formatPickupWindow(roscaStart, null).includes("7:00"), true);
 
 console.log(`\n  ${passed} passed, ${failed} failed\n`);
 if (failed) process.exit(1);

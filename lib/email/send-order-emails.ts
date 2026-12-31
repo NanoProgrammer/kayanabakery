@@ -3,7 +3,8 @@
  * Replaces the stub from ZIP 4.
  */
 
-import { formatBakeryDate, formatBakeryDateTime } from "@/lib/time/edmonton";
+import { formatBakeryDate } from "@/lib/time/edmonton";
+import { formatPickupWindow } from "@/lib/studio/pickup-label";
 import { prisma } from "@/lib/prisma";
 import { resend, FROM_EMAIL, ORDERS_EMAIL } from "@/lib/email/resend";
 import { render } from "@react-email/render";
@@ -65,9 +66,23 @@ export async function sendOrderEmails(orderId: string): Promise<void> {
       : "";
   } else {
     fulfillmentLabel = locale === "es" ? "Envío" : "Delivery";
-    // Éste es el que le dijo "1 a.m." a un cliente que escogió de 7 a 9.
+    // La MISMA función que imprime la comanda, que es la que siempre
+    // salió bien.
+    //
+    // El correo calculaba su propia línea a partir de startTime, y eso
+    // falló dos veces por la misma razón de fondo: era una segunda
+    // manera de decir la hora, y la segunda manera es la que se
+    // equivoca. También perdía el rango — un cliente que escoge una
+    // ventana de 7 a 9 veía una sola hora, que ni siquiera es lo que
+    // pidió.
+    //
+    // Ahora hay una sola manera, y dice "lunes 5 de ene · 7:00 PM –
+    // 9:00 PM", que es exactamente lo que el cliente escogió.
     fulfillmentDetail = order.deliverySlot
-      ? formatBakeryDateTime(order.deliverySlot.startTime, locale)
+      ? formatPickupWindow(
+          order.deliverySlot.startTime,
+          (order.deliverySlot as { endTime?: Date | null }).endTime ?? null
+        )
       : "";
   }
 

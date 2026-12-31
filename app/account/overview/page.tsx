@@ -1,3 +1,4 @@
+import { formatBakeryDate } from "@/lib/time/edmonton";
 import Link from "next/link";
 import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
@@ -120,7 +121,7 @@ export default async function OverviewPage() {
                         {o.orderNumber}
                       </Link>
                       <p className="text-xs text-ink-soft">
-                        {new Date(o.createdAt).toLocaleDateString("en-CA")} ·{" "}
+                        {formatBakeryDate(new Date(o.createdAt))} ·{" "}
                         {o.status}
                       </p>
                     </div>
@@ -147,7 +148,7 @@ export default async function OverviewPage() {
                 <div>
                   <p className="font-medium">{t.note ?? t.type}</p>
                   <p className="text-xs text-ink-soft">
-                    {new Date(t.createdAt).toLocaleDateString("en-CA")}
+                    {formatBakeryDate(new Date(t.createdAt))}
                   </p>
                 </div>
                 <span

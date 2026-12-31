@@ -1,3 +1,4 @@
+import { formatBakeryDate } from "@/lib/time/edmonton";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
@@ -112,7 +113,7 @@ export default async function ReferralsAccountPage() {
                 <div>
                   <p className="font-medium">{person.name || "Nuevo miembro"}</p>
                   <p className="text-xs text-ink-soft">
-                    Registro: {person.createdAt.toLocaleDateString("en-CA")}
+                    Registro: {formatBakeryDate(person.createdAt)}
                   </p>
                 </div>
                 <span className="text-xs font-bold">

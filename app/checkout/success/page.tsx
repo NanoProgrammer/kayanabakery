@@ -1,3 +1,5 @@
+import { formatBakeryDate } from "@/lib/time/edmonton";
+import { formatPickupWindow } from "@/lib/studio/pickup-label";
 import Link from "next/link";
 import { CheckCircle2, Package, ArrowRight } from "lucide-react";
 import { auth } from "@/lib/auth/auth";
@@ -112,19 +114,23 @@ export default async function CheckoutSuccessPage({
             <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">
               {order.fulfillmentType === "PICKUP" ? "Pickup" : "Delivery"}
             </p>
+            {/* La misma función que imprime la comanda y que manda el
+                correo. Esta página armaba su propia línea con
+                toLocaleString y sin zona, así que en Vercel —que corre
+                en UTC— una entrega de 7 a 9 de la noche se leía como la
+                1 de la mañana del día siguiente. Y mostraba solo la
+                hora de inicio, no la ventana que el cliente escogió. */}
             {order.fulfillmentType === "PICKUP" ? (
               <p className="mt-1 font-medium">
-                {order.pickupDate?.toLocaleDateString("en-CA")} · {order.pickupTime}
+                {order.pickupDate ? formatBakeryDate(order.pickupDate) : ""} ·{" "}
+                {order.pickupTime}
               </p>
             ) : order.deliverySlot ? (
               <p className="mt-1 font-medium">
-                {order.deliverySlot.startTime.toLocaleString("en-CA", {
-                  weekday: "long",
-                  month: "short",
-                  day: "numeric",
-                  hour: "numeric",
-                  minute: "2-digit",
-                })}
+                {formatPickupWindow(
+                  order.deliverySlot.startTime,
+                  order.deliverySlot.endTime
+                )}
               </p>
             ) : null}
           </div>
